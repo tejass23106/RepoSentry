@@ -6,27 +6,7 @@
 
 **Find vulnerabilities. Understand dependencies. Prioritize fixes intelligently.**
 
-RepoSentry is a dependency-aware repository security analysis platform that combines multiple security scanners, vulnerability intelligence, risk scoring, dependency graph analysis, and optimization algorithms to help developers identify security issues and make informed remediation decisions.
-
-<br/>
-
-[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Redis](https://img.shields.io/badge/Redis-Queue-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
-
-<br/>
-
-**Repository:** [tejass23106/RepoSentry](https://github.com/tejass23106/RepoSentry)
-
-**Local Frontend:** `http://localhost:5173`
-
-**API Documentation:** `http://localhost:8000/docs`
-
-**API Health:** `http://localhost:8000/api/v1/health`
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/tejass23106/RepoSentry)
 
 </div>
 
