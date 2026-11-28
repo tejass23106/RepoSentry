@@ -1,226 +1,1053 @@
-# RepoSentry
+<div align="center">
 
-Dependency-aware repository security analysis and risk-optimized remediation planning.
-Built from `RepoSentry_Product_Requirements_Document_v1_0`. Defensive tool: it never executes repository code.
+# 🛡️ RepoSentry
 
-## Run it
+### Intelligent Repository Security Analysis & Risk-Optimized Remediation
 
-```bash
-docker compose up --build
+**Find vulnerabilities. Understand dependencies. Prioritize fixes intelligently.**
+
+RepoSentry is a dependency-aware repository security analysis platform that combines multiple security scanners, vulnerability intelligence, risk scoring, dependency graph analysis, and optimization algorithms to help developers identify security issues and make informed remediation decisions.
+
+<br/>
+
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Redis](https://img.shields.io/badge/Redis-Queue-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
+
+<br/>
+
+**Repository:** [tejass23106/RepoSentry](https://github.com/tejass23106/RepoSentry)
+
+**Local Frontend:** `http://localhost:5173`
+
+**API Documentation:** `http://localhost:8000/docs`
+
+**API Health:** `http://localhost:8000/api/v1/health`
+
+</div>
+
+---
+
+## 📌 Table of Contents
+
+- [Overview](#-overview)
+- [Problem Statement](#-problem-statement)
+- [Key Features](#-key-features)
+- [How RepoSentry Works](#-how-reposentry-works)
+- [Security Scanners](#-security-scanners)
+- [Risk Scoring Engine](#-risk-scoring-engine)
+- [Dependency Graph Analysis](#-dependency-graph-analysis)
+- [Intelligent Remediation Planner](#-intelligent-remediation-planner)
+- [Technology Stack](#-technology-stack)
+- [System Architecture](#-system-architecture)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Environment Configuration](#-environment-configuration)
+- [Running the Application](#-running-the-application)
+- [Testing](#-testing)
+- [API Overview](#-api-overview)
+- [Security Architecture](#-security-architecture)
+- [Research and Evaluation](#-research-and-evaluation)
+- [Deployment Architecture](#-deployment-architecture)
+- [Known Limitations](#-known-limitations)
+- [Future Improvements](#-future-improvements)
+- [Author](#-author)
+
+---
+
+## 🔍 Overview
+
+Modern software applications depend on hundreds or thousands of third-party packages. These dependencies can introduce vulnerabilities, exposed secrets, insecure configurations, and other security weaknesses.
+
+Traditional security scanners identify problems, but developers still need to determine:
+
+- Which findings should be fixed first?
+- Which vulnerabilities affect the same dependency?
+- Which package updates can resolve multiple findings?
+- Could an update introduce dependency conflicts?
+- How should limited remediation effort be allocated?
+- Which findings represent the greatest risk?
+
+**RepoSentry addresses these challenges by combining security scanning with dependency intelligence and optimization-based remediation planning.**
+
+It transforms raw scanner output into structured security findings, enriches them with threat intelligence, calculates risk priorities, analyzes dependency relationships, and generates explainable remediation plans.
+
+RepoSentry is designed as a defensive security analysis platform. It analyzes repositories without executing their source code or automatically modifying their dependencies.
+
+---
+
+## 🎯 Problem Statement
+
+Security scanners frequently operate independently and produce large volumes of findings.
+
+This creates several challenges:
+
+1. **Fragmented security information:** Different scanners generate different output formats and classifications.
+2. **Duplicate findings:** Multiple scanners may report related security issues.
+3. **Unclear priorities:** Developers may struggle to determine which issues require immediate attention.
+4. **Dependency complexity:** Updating one package can affect several other packages.
+5. **Remediation conflicts:** A seemingly simple update may violate dependency version constraints.
+6. **Limited resources:** Development teams cannot always fix every vulnerability immediately.
+
+RepoSentry provides a unified workflow for discovering, understanding, prioritizing, and planning security remediation.
+
+---
+
+## ✨ Key Features
+
+### 1. Multi-Scanner Security Analysis
+
+Integrates multiple security tools into a unified scanning pipeline:
+
+- Gitleaks – exposed secrets and credentials.
+- Semgrep – static application security analysis.
+- OSV-Scanner – open-source dependency vulnerability detection.
+- Trivy – vulnerability and security configuration scanning.
+
+Each scanner runs independently, allowing RepoSentry to preserve partial results when an individual scanner fails.
+
+### 2. Repository Analysis
+
+- Analyze public GitHub repositories.
+- Validate repository URLs.
+- Resolve and pin the target commit SHA.
+- Perform shallow Git clones.
+- Disable Git hooks and submodules.
+- Apply repository and file-size limits.
+- Remove temporary repository clones after scanning.
+
+### 3. Unified Finding Management
+
+- Normalize scanner output into a canonical finding format.
+- Deduplicate findings using deterministic identifiers.
+- Preserve individual evidence records.
+- Filter findings by severity, category, scanner, status, package, and other attributes.
+- Search and sort security findings.
+- Track triage status.
+
+### 4. Threat Intelligence Enrichment
+
+- EPSS vulnerability exploitation probability data.
+- CISA Known Exploited Vulnerabilities (KEV) catalog.
+- CVSS-based impact information.
+- Threat intelligence snapshots with timestamps and checksums.
+- Cached intelligence data and outage handling.
+
+### 5. Risk Prioritization
+
+- Weighted risk scoring.
+- Critical, High, Medium, and Low priority bands.
+- Threat intelligence integration.
+- Context and evidence-based scoring.
+- Transparent score explanations.
+- Stored scoring weights and model versions.
+
+### 6. Dependency Intelligence
+
+- Dependency graph extraction.
+- Package relationship visualization.
+- Direct and transitive dependency identification.
+- npm package-lock parsing.
+- Version constraint analysis.
+- Update candidate generation.
+- Compatibility classification.
+
+### 7. Intelligent Remediation Planning
+
+- Constraint Programming optimization using Google OR-Tools CP-SAT.
+- Greedy optimization baseline.
+- Finding-first remediation baseline.
+- Risk coverage maximization.
+- Remediation effort budgeting.
+- Package update conflict detection.
+- Explainable selected and excluded actions.
+
+### 8. Security Policies
+
+- Create, edit, and delete security policies.
+- Configure risk scoring weights.
+- Configure remediation effort units.
+- Exclude selected packages.
+- Enable consistent-only planning.
+- Select a default policy.
+- Preserve policy snapshots for individual scans.
+
+### 9. Reports and Exports
+
+Export security information in multiple formats:
+
+| Format | Purpose |
+|---|---|
+| JSON | Detailed reproducibility and analysis bundle |
+| CSV | Spreadsheet-friendly findings and remediation data |
+| SARIF 2.1.0 | Static analysis result interchange |
+| PDF | Human-readable security report |
+| CycloneDX SBOM | Software component inventory and dependency information |
+
+### 10. Modern Dashboard
+
+- Security overview dashboard.
+- Scan progress and scanner coverage.
+- Findings management.
+- Finding detail drawer.
+- Dependency graph visualization.
+- Remediation planner.
+- Policy management.
+- Reports and exports.
+- Responsive layouts.
+- Keyboard navigation and accessibility testing.
+
+---
+
+## ⚙️ How RepoSentry Works
+
+The application follows a multi-stage security analysis pipeline.
+
+```text
+                  GitHub Repository
+                         |
+                         v
+                Repository Validation
+                         |
+                         v
+                Resolve Commit SHA
+                         |
+                         v
+                  Shallow Git Clone
+                         |
+                         v
+              Repository Security Scanning
+                         |
+          +--------------+--------------+
+          |              |              |
+          v              v              v
+       Gitleaks       Semgrep       OSV-Scanner
+          |              |              |
+          +--------------+--------------+
+                         |
+                         v
+                       Trivy
+                         |
+                         v
+               Finding Normalization
+                         |
+                         v
+                Finding Deduplication
+                         |
+                         v
+              Threat Intelligence Data
+                    EPSS + KEV
+                         |
+                         v
+                 Risk Scoring Engine
+                         |
+                         v
+                Findings & Evidence
+                         |
+             +-----------+-----------+
+             |                       |
+             v                       v
+       Dependency Graph        Security Reports
+             |
+             v
+       Update Candidates
+             |
+             v
+    Compatibility Analysis
+             |
+             v
+      Remediation Optimizer
+             |
+       +-----+-----+
+       |     |     |
+       v     v     v
+      CP-SAT Greedy Finding-First
+       |     |     |
+       +-----+-----+
+             |
+             v
+       Explainable Plan
+             |
+             v
+        Dashboard / Export
 ```
-- UI: http://localhost:5173  - API docs: http://localhost:8000/docs  - Health: http://localhost:8000/api/v1/health
 
-Run tests without Docker:
-```bash
-cd backend && pip install -r requirements.txt && python -m pytest -q
-cd frontend && npm install && npm run build
-```
+### Workflow Explanation
 
-## Build stages
+**Step 1 – Repository validation**
 
-| Stage | Scope (PRD ref) | Status |
+The user submits a repository URL. RepoSentry validates the URL and resolves the repository's target commit.
+
+**Step 2 – Repository acquisition**
+
+The application performs a controlled shallow clone of the repository. Git hooks and submodules are disabled.
+
+**Step 3 – Security scanning**
+
+The worker executes the configured security scanners independently and collects their outputs.
+
+**Step 4 – Normalization and deduplication**
+
+Different scanner outputs are transformed into a common finding schema. Duplicate findings are identified while retaining their evidence.
+
+**Step 5 – Threat intelligence enrichment**
+
+Findings are enriched with available EPSS and KEV information.
+
+**Step 6 – Risk prioritization**
+
+The risk engine calculates explainable priority scores using the available impact, threat, context, and evidence factors.
+
+**Step 7 – Dependency analysis**
+
+The application extracts package relationships, builds a dependency graph, and identifies possible package updates.
+
+**Step 8 – Remediation optimization**
+
+The optimizer compares possible package updates and selects actions based on risk coverage and available effort.
+
+**Step 9 – Results and reporting**
+
+Users can explore findings, inspect dependencies, review remediation plans, and export reports.
+
+---
+
+## 🔬 Security Scanners
+
+RepoSentry integrates four security scanning tools.
+
+| Scanner | Security Category | Purpose |
 |---|---|---|
-| 1 | Skeleton, URL validation, projects, scan jobs, commit pinning, error envelope, UI shell (FR-001..003, SEC-01..03) | **Done** |
-| 2 | Alembic, disposable clone, 4 scanner adapters, partial-scan handling, redacted artifacts, retention cleanup (FR-004..006, FR-022, SEC-04..07, SEC-10) | **Done** |
-| 3 | Normalization, dedup, EPSS/KEV feeds, risk engine, findings table + detail, local triage (FR-007..013) | **Done** |
-| 4 | Dependency graph, remediation candidates + compatibility labels, CP-SAT optimizer, greedy and finding-by-finding baselines (FR-014..019, backend/API) | **Done** |
-| 5 | Planner and dependency-graph UI, exports JSON/CSV/SARIF, hardening, research harness (FR-020, FR-021, SEC-*, section 18) | **Done** |
-| 6 | Gaps: scan cancellation (FR-023), PDF report, browser e2e tests, axe accessibility scan | **Done** |
-| 7 | Gaps: saved policies (FR-024), "possibly related" marking, SBOMs | **Done** |
-| 8 | Verification against real infrastructure (PostgreSQL, Redis + RQ worker, GitHub, real scanners) and fixes it exposed | **Done** |
+| Gitleaks | Secret Detection | Detects exposed API keys, tokens, passwords, and other secrets. |
+| Semgrep | Static Analysis | Identifies potentially insecure code patterns. |
+| OSV-Scanner | Dependency Security | Detects known vulnerabilities in open-source dependencies. |
+| Trivy | Vulnerability & Configuration Analysis | Scans supported software artifacts and configuration targets. |
 
-## Stage 8 notes: checked against real infrastructure
-Everything before this used SQLite and fakes. In the build sandbox I installed **PostgreSQL 16 and Redis**, ran the API and a **separate `rq worker scans` process** (the same commands as `docker-compose.yml`), and scanned real public repositories from GitHub with the real scanners that could run.
+### Independent Scanner Execution
 
-| Check | Result |
+Each scanner is executed independently.
+
+RepoSentry tracks individual scanner states:
+
+- Completed
+- Failed
+- Timed out
+- Skipped
+
+A scan can be marked **Partial** when one or more scanners fail or time out while others provide results.
+
+A scan is marked **Failed** when all scanners fail.
+
+Skipped scanners are treated as missing coverage rather than automatic failures.
+
+This prevents one scanner failure from unnecessarily discarding useful results from other scanners.
+
+---
+
+## 📊 Risk Scoring Engine
+
+RepoSentry uses a weighted heuristic risk-scoring model.
+
+Model identifier:
+
+`reposentry-heuristic@1.0.0`
+
+The scoring engine considers four primary factors:
+
+| Factor | Weight |
+|---|---:|
+| Impact | 35% |
+| Threat | 30% |
+| Context | 20% |
+| Evidence | 15% |
+
+The conceptual scoring formula is:
+
+```text
+Risk Score =
+    (Impact × 0.35) +
+    (Threat × 0.30) +
+    (Context × 0.20) +
+    (Evidence × 0.15)
+```
+
+When a factor is unavailable, the available weights are rescaled rather than treating missing information as zero.
+
+KEV information introduces a separate visible score floor of 85.
+
+### Risk Categories
+
+| Score | Priority |
 |---|---|
-| All 6 migrations on PostgreSQL 16: upgrade, no drift, downgrade to base, upgrade | Verified |
-| Full backend suite on PostgreSQL (`RS_TEST_DATABASE_URL=postgresql+psycopg://...`) | 337 pass (after the fix below) |
-| API, Redis queue, worker process, database, exports for a real scan | Verified on 3 repositories (`octocat/Hello-World`, `jashkenas/underscore`, `axios/axios`); clone deleted afterwards, no errors in the API log |
-| Real `git ls-remote` + shallow clone + pinned commit | Verified |
-| Real **Gitleaks 8.21.2** | Found a real committed private key in axios's test fixtures; the key material is absent from the artifact, the database, evidence and metadata |
-| Real **Semgrep 1.186** | With local rules: 2 findings normalized correctly. Real output has `"requires login"` instead of code lines (handled). **With its default registry pack it hangs when offline** until the scan time limit |
-| Real **OSV-Scanner 2.0.0** | No lockfile: exit 128, recorded as *skipped* (as designed). With lockfiles it needs `api.osv.dev`, which the sandbox cannot reach, so it failed; **no real vulnerability result was ever produced** |
-| Real lockfiles | `underscore` (894 packages) and `axios` (972) parsed; CycloneDX SBOMs generated |
-| Trivy | Not installed; recorded as failed (not installed) so the scan is Partial |
+| 85–100 | Critical |
+| 65–84 | High |
+| 40–64 | Medium |
+| Below 40 | Low |
 
-**Bugs this exposed (all fixed, with tests):** PostgreSQL rejects NUL (`\x00`) in text while SQLite accepts it, so a scanner message containing one would have failed the whole scan (now stripped everywhere untrusted text enters the database, including notes, search and policy names); `semgrep --version` hung without `SEMGREP_ENABLE_VERSION_CHECK=0`, leaving the version blank (the scanner environment now disables update checks and telemetry); a second SQLite-only migration default.
+The dashboard presents the score alongside its contributing factors and available evidence.
 
-**New:** `RS_SEMGREP_CONFIG` (a local rules path for offline use or your own ruleset); scanner failures and timeouts now say what the tool probably needs (for example internet access for OSV-Scanner); `scripts/smoke_scan.py` scans a real repo through a running stack and prints stages, per-scanner state/version/duration, findings, every export and a plan:
+**Important:** These scores are heuristic prioritization indicators. They are not probabilities of compromise, guaranteed exploitability measurements, or compliance certifications.
+
+---
+
+## 🌐 Dependency Graph Analysis
+
+RepoSentry analyzes dependency relationships to understand how package updates may affect a project.
+
+### Capabilities
+
+- Extract package dependencies.
+- Identify direct and transitive dependencies.
+- Build dependency relationships.
+- Visualize package connections.
+- Associate dependency vulnerabilities with affected packages.
+- Identify candidate package updates.
+- Evaluate version compatibility.
+
+### Supported Dependency Information
+
+The current dependency parser supports npm `package-lock.json` versions 1, 2, and 3.
+
+It also inventories pinned versions from Python `requirements*.txt` files.
+
+Python dependency constraint compatibility is not currently evaluated by the remediation engine.
+
+### Compatibility Classification
+
+| Classification | Meaning |
+|---|---|
+| `constraint_consistent` | Proposed target satisfies the evaluated declared constraints. |
+| `major_review` | Major-version update requiring additional review. |
+| `conflict` | Proposed target violates a declared dependency constraint. |
+| `unknown` | Compatibility cannot be established reliably. |
+
+A compatibility label does not guarantee that an application will build or pass its tests after an update.
+
+---
+
+## 🧠 Intelligent Remediation Planner
+
+One of RepoSentry's core features is its optimization-based remediation planner.
+
+Instead of simply sorting vulnerabilities by severity, RepoSentry evaluates package update candidates and their combined risk coverage.
+
+### Optimization Algorithms
+
+**1. CP-SAT Optimizer**
+
+Uses Google OR-Tools Constraint Programming to maximize covered risk while minimizing remediation effort under a defined budget.
+
+It considers:
+
+- Risk coverage.
+- Package update candidates.
+- Dependency compatibility.
+- Incompatible update combinations.
+- Remediation effort.
+- Package-level selection constraints.
+
+**2. Greedy Algorithm**
+
+Selects remediation actions using marginal risk coverage per unit of effort.
+
+**3. Finding-First Baseline**
+
+Processes eligible findings in priority order and selects the cheapest available remediation option.
+
+### Effort Units
+
+| Update Classification | Effort Units |
+|---|---:|
+| Patch | 1 |
+| Minor | 2 |
+| Major | 5 |
+| Conflict | 8 |
+| Unknown | Additional review effort |
+
+These are heuristic effort units, not actual engineering hours.
+
+### Explainable Decisions
+
+The planner explains:
+
+- Why an action was selected.
+- How much risk it covers.
+- Its marginal risk contribution.
+- Why another candidate was excluded.
+- Which findings remain uncovered.
+- Whether the solver found an optimal or feasible solution.
+- Whether the greedy fallback was used.
+
+This makes remediation planning more transparent and useful for developers.
+
+---
+
+## 🧰 Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript, Vite |
+| Styling | Tailwind CSS 4 |
+| UI Components | Radix UI |
+| Icons | Lucide React |
+| Routing | React Router |
+| Data Management | TanStack Query |
+| Dependency Visualization | React Flow |
+| Backend | Python 3.12, FastAPI |
+| API Validation | Pydantic |
+| Database | PostgreSQL 16 |
+| ORM | SQLAlchemy |
+| Database Migrations | Alembic |
+| Background Jobs | Redis, RQ |
+| Optimization | Google OR-Tools CP-SAT |
+| Security Scanning | Gitleaks, Semgrep, OSV-Scanner, Trivy |
+| Threat Intelligence | EPSS, CISA KEV |
+| Reporting | ReportLab, pypdf |
+| SBOM | CycloneDX |
+| Testing | Pytest, Vitest, Playwright, axe-core |
+| Infrastructure | Docker, Docker Compose |
+| CI | GitHub Actions |
+
+---
+
+## 🏗️ System Architecture
+
+RepoSentry follows a frontend/backend architecture with asynchronous background scanning.
+
+### Frontend
+
+The React application provides the user interface for:
+
+- Repository management.
+- Scan creation and monitoring.
+- Findings exploration.
+- Dependency visualization.
+- Remediation planning.
+- Policy configuration.
+- Report generation.
+
+### Backend API
+
+FastAPI handles:
+
+- Repository and scan management.
+- API validation.
+- Database operations.
+- Findings and evidence.
+- Risk scoring.
+- Dependency analysis.
+- Remediation planning.
+- Report exports.
+
+### Background Worker
+
+The RQ worker processes long-running scanning jobs independently of the API server.
+
+It handles repository acquisition, scanner execution, output processing, and scan pipeline operations.
+
+### Database
+
+PostgreSQL stores:
+
+- Projects.
+- Scans.
+- Scanner execution records.
+- Findings.
+- Evidence.
+- Triage information.
+- Dependency graphs.
+- Remediation candidates.
+- Remediation plans.
+- Security policies.
+
+Alembic manages database schema migrations.
+
+### Redis
+
+Redis acts as the background job queue used by the RQ worker.
+
+### Artifact Storage
+
+Scanner artifacts and generated files are stored through the application's storage layer.
+
+Local Docker Compose uses a shared artifact volume. The application also includes S3-compatible storage configuration for cloud deployment.
+
+---
+
+## 📁 Project Structure
+
+```text
+RepoSentry/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/                  # REST API endpoints
+│   │   ├── core/                 # Configuration and security utilities
+│   │   ├── correlation/          # Finding correlation
+│   │   ├── db/                   # Database connections
+│   │   ├── dependency_graph/     # Dependency extraction
+│   │   ├── intelligence/         # CVSS, EPSS and KEV enrichment
+│   │   ├── models/               # Database models
+│   │   ├── normalization/        # Scanner output normalization
+│   │   ├── optimizer/            # CP-SAT and greedy optimization
+│   │   ├── remediation/          # Update candidates and planning
+│   │   ├── risk_engine/          # Risk scoring
+│   │   ├── scanners/             # Scanner integrations
+│   │   ├── schemas/              # API schemas
+│   │   ├── services/             # Business logic
+│   │   └── worker/               # Background scan jobs
+│   │
+│   ├── migrations/               # Alembic migrations
+│   ├── tests/                    # Backend tests
+│   ├── Dockerfile
+│   ├── Dockerfile.worker
+│   ├── requirements.txt
+│   ├── requirements.lock
+│   └── semgrep_rules.yaml
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/           # Reusable UI components
+│   │   ├── lib/                  # API, theme and utility logic
+│   │   ├── pages/                # Application pages
+│   │   └── test/                 # Frontend tests
+│   ├── package.json
+│   └── vite.config.ts
+│
+├── e2e/                          # Browser end-to-end tests
+│
+├── docs/
+│   ├── ACCEPTANCE.md
+│   └── sbom.cdx.json
+│
+├── research/
+│   ├── controlled/
+│   ├── results/
+│   ├── evaluate.py
+│   └── README.md
+│
+├── scripts/
+│   ├── make_sbom.py
+│   └── smoke_scan.py
+│
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+└── README.md
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+Install the following before running RepoSentry:
+
+- Git
+- Docker Desktop
+- Docker Compose
+- Node.js 22 or compatible runtime for frontend development
+- Python 3.12 for running backend commands outside Docker
+
+Docker Desktop must be running before starting the application.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/tejass23106/RepoSentry.git
+cd RepoSentry
+```
+
+### 2. Configure Environment Variables
+
+Create a local environment file if you need configuration overrides:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The Docker Compose file provides local development defaults for PostgreSQL and Redis.
+
+Do not commit real credentials or API tokens.
+
+### 3. Build and Start the Application
 
 ```bash
 docker compose up --build
-python scripts/smoke_scan.py octocat/Hello-World          # a tiny repo, about 20 s
-python scripts/smoke_scan.py axios/axios --expect partial # real lockfile and history
 ```
 
-### Still never run
-The Docker images and compose stack (including the worker's read-only filesystem and dropped capabilities), Trivy, OSV vulnerability results (so the optimizer has only ever seen fixture advisories and no real ones), live EPSS/KEV, Semgrep's registry rules, a CI run, and a manual screen-reader pass.
+Docker Compose starts:
 
-## Stage 7 notes (more gaps closed)
-- **Saved policies (FR-024):** Settings page and `/api/v1/policies` (create, edit, delete, make default; at most 50; exactly one default; the default cannot be deleted). A policy holds risk weights (relative; stored as fractions of 1), effort units per update class (1 to 50), excluded packages (case-insensitive) and a consistent-only switch. **Scoring weights apply to scans created after the policy becomes the default**, and every scan keeps a snapshot of the policy it used, so old results never change and exports/plans name it. **Effort classes, exclusions and consistent-only apply when a plan is generated**: by default a plan uses the scan's own snapshot (reproducible), or you pick another policy in the planner. There is no re-scoring of existing scans.
-- **"Possibly related" (PRD 10.4):** findings are never merged on a guess. Three rules add a hint: nearby lines of one file with the same rule or weakness (CWE); the same secret rule in one file across lines or commits; the same advisory on another version of a package. At most 10 links per finding; shown in the finding drawer with the reason and a link.
-- **SBOMs:** `GET /scans/{id}/export?format=sbom` gives a CycloneDX 1.5 document for a scanned project (components, dependency graph, vulnerabilities with CVSS and fix recommendation) and says plainly what it could and could not see. `python scripts/make_sbom.py` writes `docs/sbom.cdx.json` for RepoSentry's own 300 dependencies (no vulnerability data).
-- **A parser bug found by real data:** the lockfile parser ignored npm *peer* dependencies, which npm 7+ installs automatically, so 8 of this project's own real packages looked unreachable and peer-range constraints were invisible to the compatibility labels. Fixed; a test now parses this repository's real `package-lock.json` and requires zero unreachable packages.
-- **Migrations:** 0006 (policies, scan policy snapshot, plan-action effort). The same SQLite-only boolean default slipped into a generated migration twice, so a test now renders the whole chain as PostgreSQL SQL and fails on it, and checks upgrade, no drift, downgrade to base and upgrade again.
-- **Found by the browser scan:** an `alert` role on a `<ul>` broke its list semantics for screen readers (fixed).
+- PostgreSQL database.
+- Redis queue.
+- FastAPI backend.
+- Background scanning worker.
+- React frontend.
 
-### Verified vs not verified (Stage 7)
-| Item | Status |
+The API runs database migrations automatically during startup.
+
+### 4. Open the Application
+
+| Service | URL |
 |---|---|
-| 333 backend tests (policies, related findings, SBOM, real-lockfile parse, migrations) | Pass |
-| 74 UI tests | Pass |
-| 18 browser e2e tests in real Chromium, repeated | Pass |
-| axe-core, 8 views + 4 narrow views | 0 violations at any severity |
-| SBOM validated against the CycloneDX JSON schema | **Not done** (no schema offline); structure and reference integrity are tested |
-| Migrations on a real PostgreSQL | **Not run** (SQL rendered and inspected only) |
-| Docker stack, CI run, real Semgrep/Trivy output, live EPSS/KEV, the real-repository study, screen-reader pass | **Not run / not done** |
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:8000 |
+| Swagger API Docs | http://localhost:8000/docs |
+| ReDoc API Docs | http://localhost:8000/redoc |
+| Health Check | http://localhost:8000/api/v1/health |
+| Readiness Check | http://localhost:8000/api/v1/health/ready |
 
-## Stage 6 notes (gaps closed)
-- **Cancellation (FR-023):** `POST /scans/{id}/cancel`, and a Cancel button on the scan page. A queued scan stops immediately (the worker later skips it). A running scan stops at the next safe point: between scanners, between stages, or **during** a scanner or the clone, where the whole process group is killed within about a second. A cancelled scan keeps its tool records but produces **no findings** (they would be incomplete), removes its clone, and no longer blocks the project. Cancelling after a scan finished returns 409; a cancel that arrives just after the last safe point can still let the scan complete.
-- **PDF report:** `GET /scans/{id}/export?format=pdf`. Cover details (repo, full commit, scanner versions, feed dates, model, generated time), an advisory notice, a Partial/cancelled warning when it applies, scanner coverage, summary counts, the top 40 findings, detail with the score rationale for the top 15, candidate updates and the latest plan per algorithm (solver status in words), and limitations. Stored text is escaped (markup in a finding title prints literally); characters outside Latin-1 print as `?`, so JSON/CSV/SARIF stay the complete record. Large scans are capped, not truncated silently: the page says "showing 40 of N".
-- **Browser tests:** `e2e/` (see its README). Writing them paid off: the graph, first rendered in a real browser, was tangled (edges looped back) and is now laid out left to right with columns ordered by their parents; axe found a WCAG 2.2 target-size violation on the planner's small links (fixed).
-- **Smaller changes:** greedy plan reasons say "Highest risk per effort" (never "best"); SAST/IaC labels; file-based SQLite uses a normal pool with WAL (only the e2e stack and tests use it).
-- **Migration 0005** adds `scans.cancel_requested` with a proper boolean default (checked as PostgreSQL SQL; I fixed a SQLite-only default in the generated file).
+### 5. Stop the Application
 
-### Verified vs not verified (Stage 6)
-| Item | Status |
+```bash
+docker compose down
+```
+
+To remove local database and artifact volumes as well:
+
+```bash
+docker compose down -v
+```
+
+**Warning:** The `-v` option deletes the persistent Docker volumes, including local database data and stored artifacts.
+
+---
+
+## 🔐 Environment Configuration
+
+RepoSentry uses environment variables for database connections, Redis, CORS, storage, worker dispatch, and scan configuration.
+
+See [`.env.example`](.env.example) for the complete configuration template.
+
+| Variable | Purpose |
 |---|---|
-| 286 backend tests (incl. process-kill on cancel, children killed, PDF content, secrets and markup in PDFs) | Pass |
-| 59 UI tests | Pass |
-| 15 browser e2e tests in real Chromium, run twice | Pass |
-| axe-core on 7 views + 3 narrow views | 0 violations at any severity |
-| Whole migration chain rendered as PostgreSQL DDL | Looks right; **never run against a real PostgreSQL** |
-| Docker images, compose stack, CI run, real Semgrep/Trivy output, live EPSS/KEV, the real-repository study | **Not run** |
-| Manual screen-reader pass | **Not done** |
+| `RS_DATABASE_URL` | PostgreSQL connection URL |
+| `RS_REDIS_URL` | Redis connection URL |
+| `RS_CORS_ORIGINS` | Allowed frontend origins |
+| `VITE_API_BASE_URL` | Frontend API base URL |
+| `RS_STORAGE_BACKEND` | Local or S3-compatible artifact storage |
+| `RS_S3_ENDPOINT_URL` | S3-compatible storage endpoint |
+| `RS_S3_BUCKET` | Artifact bucket |
+| `RS_S3_ACCESS_KEY_ID` | Storage access key |
+| `RS_S3_SECRET_ACCESS_KEY` | Storage secret |
+| `RS_S3_REGION` | Storage region |
+| `RS_WORKER_DISPATCH_MODE` | Worker dispatch strategy |
+| `RS_NORTHFLANK_API_TOKEN` | Northflank API token |
+| `RS_NORTHFLANK_PROJECT_ID` | Northflank project |
+| `RS_NORTHFLANK_JOB_ID` | Northflank worker job |
+| `RS_MAX_ACTIVE_SCANS` | Maximum concurrent scans |
+| `RS_SCAN_STALE_MINUTES` | Stale scan timeout |
+| `RS_ARTIFACT_RETENTION_DAYS` | Artifact retention period |
+| `RS_WORKSPACE_TTL_MINUTES` | Temporary workspace lifetime |
+| `RS_SEMGREP_CONFIG` | Optional Semgrep rules configuration |
 
-## Stage 5 notes
-- **Exports:** `GET /scans/{id}/export?format=json|csv|sarif` and `GET /remediation-plans/{id}/export?format=json|csv`. JSON is a reproducibility bundle (commit, tool versions and status, feed snapshots, model version, every finding with its score inputs, update candidates, limitations); the export alone reproduces every score (tested). CSV neutralises spreadsheet formulas. SARIF 2.1.0 has one run per scanner with rules, relative locations, rank, fingerprints, VCS provenance, and suppressions for accepted-risk/false-positive findings. Nothing in an export is new data: it was redacted before it was stored.
-- **UI:** remediation planner (candidates, budget with the "relative units" explanation, three-way comparison, per-action reasons, exclusions with reasons, solver status in words, plan export) and a dependency page (React Flow graph with a list that has the same information; the list is the default on narrow screens). Solver wording never says "best": only a proven `OPTIMAL` status reads "Optimal".
-- **Hardening:** security headers on every response; one active scan per project and a global cap (409/429); `Idempotency-Key` support; stale `running`/`queued` scans are failed automatically after a worker crash and stop blocking; structured JSON logs (scan id, stage, tool, elapsed) with secrets scrubbed; `/health/ready` checks database and queue without echoing details; unexpected errors return a generic envelope; a test fails if the frontend ever uses raw-HTML APIs.
-- **Research harness:** see `research/README.md`. Run on the controlled synthetic fixture it measures normalization, dedup and conflict-label quality at 1.000 against known answers and shows how the optimizer and baselines compare. It is **not** evidence about real repositories.
-- **Reproducible installs:** `backend/requirements.lock` (46 pins) and `frontend/package-lock.json`. CI workflow in `.github/workflows/ci.yml` (not yet run).
-- **Status against the PRD checklist, gaps and deviations:** `docs/ACCEPTANCE.md`.
+For production, use your cloud provider's secret manager instead of committing credentials to the repository.
 
-### Scanner licences (check before you distribute anything)
-Semgrep CE engine LGPL-2.1 (its registry rules have their own licence), OSV-Scanner Apache-2.0, Gitleaks MIT, Trivy Apache-2.0. Pinned versions are build args in `backend/Dockerfile.worker`.
+---
 
-### Safe-use boundary
-RepoSentry assesses and plans. It never executes repository code, applies updates, or opens pull requests. Priority scores sort findings for review; they are not a probability of compromise or a compliance result.
+## 🧪 Testing
 
-### Verified vs not verified (Stage 5)
-| Item | Status |
+RepoSentry includes backend, frontend, browser end-to-end, and accessibility tests.
+
+### Backend Tests
+
+```bash
+cd backend
+
+pip install -r requirements.txt
+
+python -m pytest -q
+```
+
+### Frontend Tests
+
+```bash
+cd frontend
+
+npm ci
+
+npm test
+```
+
+### Frontend Production Build
+
+```bash
+npm run build
+```
+
+### Browser End-to-End Tests
+
+Install the E2E dependencies:
+
+```bash
+pip install -r e2e/requirements.txt
+
+playwright install chromium
+```
+
+Build the frontend:
+
+```bash
+cd frontend
+npm ci
+npm run build
+cd ..
+```
+
+Run browser tests:
+
+```bash
+python -m pytest e2e
+```
+
+These tests exercise the application through a real Chromium browser. The E2E test harness replaces external network access and scanner binaries with controlled test implementations; it does not validate the real scanner engines.
+
+### Smoke Test
+
+With the Docker Compose stack running:
+
+```bash
+python scripts/smoke_scan.py octocat/Hello-World
+```
+
+A larger repository can also be tested:
+
+```bash
+python scripts/smoke_scan.py axios/axios --expect partial
+```
+
+The smoke test reports scan stages, scanner states, findings, exports, and remediation planning results.
+
+---
+
+## 🔌 API Overview
+
+RepoSentry exposes REST APIs through FastAPI.
+
+Base URL:
+
+```text
+http://localhost:8000/api/v1
+```
+
+Interactive documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+### Main API Capabilities
+
+| API Area | Functionality |
 |---|---|
-| 269 backend tests (exports in all formats, no secrets in any export, CSV injection, SARIF structure, headers, idempotency, limits, crash recovery, log scrubbing, hostile text, harness) | Pass |
-| 54 UI component tests (planner, dependencies list, findings drawer, badges, layout) | Pass |
-| Controlled-fixture evaluation, deterministic across runs | Done (synthetic) |
-| Graph rendering (React Flow) in a browser; layout logic only is unit-tested | **Not run** |
-| Docker images, compose stack, worker hardening, CI workflow | **Not run** |
-| Real repositories, real Semgrep/Trivy output, live EPSS/KEV, the 12-20 repository study | **Not run: needs your environment** |
+| Projects | Create and manage repositories |
+| Scans | Create, retrieve, monitor, and cancel scans |
+| Findings | Retrieve, filter, and triage findings |
+| Dependencies | Retrieve dependency graphs |
+| Remediation | Generate and inspect remediation plans |
+| Policies | Manage security and remediation policies |
+| Exports | Generate JSON, CSV, SARIF, PDF, and SBOM reports |
+| Health | Check service health and readiness |
 
-## Stage 4 notes
-- **At scan time** (while the source exists) RepoSentry reads `package-lock.json` (v1/v2/v3: packages, edges, declared ranges, prod/dev, direct/transitive) and pinned `requirements*.txt` (inventory only), stores them, then builds update candidates. Ecosystems without a parser still get a package node from the scanner finding, with compatibility "unknown".
-- **Candidates** exist only when an advisory states a fixed version (never a guessed "latest safe"). One candidate per package instance per target version; it covers every finding of that package whose advisory ranges the target leaves. Several findings can share one update (the bundle).
-- **Compatibility labels:** `constraint_consistent`, `major_review`, `conflict` (target outside a declared range, naming the range and who requires it), `unknown` (unparseable range, no constraint data, or an ecosystem not evaluated yet). No label claims build or test success. npm range matching is implemented and tested for `^ ~ x-ranges - || comparators`; tags, URLs and prereleases are "unknown", never "false".
-- **Effort units** (heuristic, not hours): patch 1, minor 2, major 5, conflict 8, unknown +1.
-- **Optimizer:** CP-SAT maximizes covered risk (then minimizes effort) under the budget, with at most one target per package instance and incompatible-pair support. One worker + fixed seed for reproducibility; settings, ortools version and effort table are stored with every plan. Solver status is stored and shown as-is (`OPTIMAL`, `FEASIBLE`, `UNKNOWN`...). If the solver returns nothing usable the plan falls back to greedy and says so.
-- **Baselines:** `greedy` (best marginal risk per effort, stable tie-breaks) and `finding_first` (fix findings in priority order with the cheapest option, the "rank and fix individually" baseline). `algorithm=all` (default) runs all three on identical input.
-- **Eligible findings:** open or acknowledged, scored, dependency category (already deduplicated). Accepted-risk, resolved and false-positive findings are left out, and the plan says how many.
-- **Explanations:** each selected action has a reason, marginal risk and risk that only it covers; each excluded candidate has a reason (`over_budget`, `dominated`, `policy_excluded`, `same_package_alternative`, `incompatible`, `not_selected`, `no_eligible_findings`) and each uncovered finding says why (`no_fixed_version`, `no_eligible_candidate`).
-- **API added:** `GET /scans/{id}/dependencies` (filtered subgraph, never the whole graph), `GET /scans/{id}/remediation-candidates`, `POST/GET /scans/{id}/remediation-plans`, `GET /remediation-plans/{id}`; finding detail now includes dependency paths. Plan generation is synchronous (time limit 1-30 s) rather than a 202 job, because the solver is time-bounded; say if you want it queued.
-- **Migration 0003** is in batch mode so it runs on SQLite and PostgreSQL.
+### Important Endpoints
 
-### Verified vs not verified (Stage 4)
-| Item | Status |
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/health` | Health check |
+| GET | `/api/v1/health/ready` | Database and queue readiness |
+| GET | `/api/v1/scans/{id}/findings` | Retrieve scan findings |
+| GET | `/api/v1/scans/{id}/dependencies` | Retrieve dependency graph |
+| GET | `/api/v1/scans/{id}/remediation-candidates` | Retrieve update candidates |
+| POST | `/api/v1/scans/{id}/remediation-plans` | Generate remediation plans |
+| POST | `/api/v1/scans/{id}/cancel` | Cancel an active scan |
+| GET | `/api/v1/scans/{id}/export` | Export scan results |
+| GET | `/api/v1/policies` | Retrieve saved policies |
+
+Refer to Swagger documentation for complete request and response schemas.
+
+---
+
+## 🔒 Security Architecture
+
+Security is a core design consideration in RepoSentry.
+
+### Repository Handling
+
+- HTTPS-only repository access.
+- Repository URL validation.
+- Public-IP validation for outbound destinations.
+- Commit SHA pinning.
+- Shallow cloning.
+- Git hooks disabled.
+- Submodules disabled.
+- Repository size and file limits.
+- Temporary clone cleanup.
+
+### Worker Isolation
+
+The Docker worker is configured with:
+
+- Non-root execution.
+- Read-only root filesystem.
+- Dropped Linux capabilities.
+- `no-new-privileges`.
+- Temporary workspace storage.
+- Process and memory limits.
+
+### Data Protection
+
+- Scanner artifact redaction.
+- Secret filtering.
+- Structured logging.
+- Sensitive information scrubbing.
+- Generic unexpected-error responses.
+- Controlled artifact retention.
+
+### Important Security Boundary
+
+RepoSentry is an analysis and planning platform.
+
+It does **not**:
+
+- Execute repository source code.
+- Automatically modify project dependencies.
+- Apply remediation actions.
+- Automatically create pull requests.
+- Guarantee that a proposed update will build or pass tests.
+
+All remediation decisions remain under developer control.
+
+---
+
+## 📚 Research and Evaluation
+
+RepoSentry includes a controlled research harness under the `research/` directory.
+
+It evaluates:
+
+- Finding normalization.
+- Deduplication quality.
+- Conflict classification.
+- Remediation optimization.
+- Greedy and finding-first baselines.
+
+The controlled synthetic fixture has demonstrated 1.000 measured quality for its predefined normalization, deduplication, and conflict-label evaluation.
+
+This result applies only to the controlled synthetic fixture. It should not be interpreted as a real-world detection accuracy or vulnerability discovery rate.
+
+Additional details are available in [`research/README.md`](research/README.md).
+
+Project acceptance criteria and implementation status are documented in [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md).
+
+---
+
+## ☁️ Deployment Architecture
+
+RepoSentry is designed to support local Docker deployment and a cloud demonstration architecture.
+
+### Local Deployment
+
+The default deployment uses Docker Compose:
+
+| Component | Service |
 |---|---|
-| 242 backend tests: semver ranges (60+ cases), lockfile graphs (v1/v2/v3, nested copies), compatibility labels, resolves-by-range, optimizer vs brute force on random instances, bundles, determinism, fallback, policy, triage, persistence, cascade delete | Pass |
-| Migration up, down and up again; no schema drift | Verified on SQLite (not on PostgreSQL) |
-| **Large problems:** with a 10 s limit and one worker, CP-SAT proved nothing on large random instances (200+ findings, 150+ candidates; `FEASIBLE`). The greedy warm start makes it at least as good as greedy, but on those synthetic instances it did **not** beat greedy. Small and medium instances are solved exactly. Real repositories usually have far fewer candidates; Stage 5 measures this on real scans. | Measured |
-| Lockfile parsing and candidate logic on real npm lockfiles from real repositories | **Not run**: tested on hand-built lockfiles and fixture advisories |
-| Python (`requirements.txt`) constraints and any non-npm compatibility | Labelled "unknown"; not evaluated |
-| Plan UI and graph UI | Not built yet (Stage 5) |
+| Frontend | React + Vite |
+| API | FastAPI |
+| Database | PostgreSQL 16 |
+| Queue | Redis 7 |
+| Worker | RQ |
+| Storage | Shared Docker volume |
 
-## Stage 3 notes
-- **Pipeline:** scanners -> normalize to the canonical schema -> deduplicate -> enrich (KEV, EPSS) -> score -> store. Stages show on the scan page.
-- **Dedup:** deterministic keys only (dependency: ecosystem + package + version + advisory, where a CVE alias beats GHSA/OSV ids; SAST: rule + path + lines + snippet hash; secret: Gitleaks fingerprint; IaC: check + path + resource + line). Merged findings keep every evidence record. "Possibly related" marking is **not** built yet.
-- **Score** (`reposentry-heuristic@1.0.0`): weighted mean of Impact .35, Threat .30, Context .20, Evidence .15 over the factors that exist; weights are rescaled when factors are missing and the UI says so. EPSS stays its own 0-1 input (bucketed). KEV is a separate, visible floor of 85, not a replacement for EPSS. Bands: Critical 85+, High 65+, Medium 40+, Low. Every score stores its weights and mapping tables. These numbers are hypotheses to test in Stage 5, not facts.
-- **Honesty rules:** missing EPSS/KEV shows N/A (never 0); a feed outage is shown on the scan and findings pages; reachability and exposure are always "unknown"; Gitleaks gives no severity, so secrets use a labelled category default (High); Gitleaks author/email/message are dropped.
-- **Context** is inferred only from `package-lock.json` (prod/dev, direct/transitive). Other ecosystems have no context yet, so their score says "incomplete context".
-- **Triage** (acknowledged, accepted risk, resolved, false positive) is stored in its own table; scanner data never changes.
-- **API added:** `GET /scans/{id}/findings` (filters: q, severity, category, scanner, band, status, fix, kev, package; sort; limit/offset), `GET /scans/{id}/findings/summary`, `GET /findings/{id}`, `PATCH /findings/{id}/triage`.
-- **Feeds:** KEV catalog and EPSS (FIRST API) are cached as snapshots (24 h) with date and checksum; each scan records the snapshots it used. Fetches use fixed HTTPS hosts, no redirects, a size cap and the public-IP check.
+### Planned Cloud Architecture
 
-### Verified vs not verified (Stage 3)
-| Item | Status |
+The repository includes configuration preparation for the following cloud architecture:
+
+| Component | Proposed Platform |
 |---|---|
-| 136 backend tests: CVSS reference vectors, all four normalizers, dedup, scoring maths, enrichment (fresh/stale/outage), filters, pagination, triage, partial scans | Pass |
-| Real Gitleaks output through normalize -> score -> API; token and author email absent from API output | Verified |
-| Semgrep, OSV and Trivy normalizers | Tested on **hand-written fixtures** modelled on their documented JSON, not real output (those scanners couldn't run in my sandbox). The first real scan may expose field differences, which would show up as a `NORMALIZATION_ERROR` on that tool and a Partial scan, not wrong data. |
-| Live EPSS/KEV download | **Not run** (no internet in my sandbox); parsing is tested on sample payloads |
-| Findings table, drawer and filters in a browser | **Not run**: type-checked and built only. Try it and tell me what looks or behaves wrong. |
+| Frontend | Cloudflare Pages |
+| Backend API | Northflank Sandbox |
+| Background Worker | Northflank Manual Job |
+| Database | Neon PostgreSQL |
+| Queue | Upstash Redis |
+| Artifact Storage | Cloudflare R2 |
 
-## Stage 2 notes
-- Scan flow: pin SHA (`git ls-remote`) -> shallow clone (hooks off, no submodules, HTTPS only) -> size/file limits -> run each scanner independently -> `complete` / `partial` / `failed`.
-- Final state: any scanner `failed`/`timed_out` -> **Partial**; every scanner failed -> **Failed**; `skipped` (e.g. no lockfiles) is not a failure but shows as missing coverage.
-- Raw scanner output is stored as artifacts after redaction (structured for Gitleaks, pattern pass for all tools). Clones are deleted on success and failure; stale clones/artifacts are swept at job start (7-day artifact retention).
-- Scanner counts are raw tool results. Normalization into the canonical schema is Stage 3.
-- Migrations: `alembic upgrade head` runs when the API container starts.
+This is a deployment architecture supported by configuration in the project, not a claim that a public production deployment is currently live.
 
-### Verified vs not verified
-| Item | Status |
-|---|---|
-| 73 backend tests (fakes, fixtures, process limits, redaction) | Pass |
-| Real `git ls-remote` + clone + checkout of a public repo | Verified |
-| Real Gitleaks 8.21.2 on a seeded repo; token absent from raw and stored output | Verified |
-| Real OSV-Scanner 2.0.0 flags (parses lockfile) | Flags verified; the vulnerability lookup needs internet access to api.osv.dev, which the build sandbox lacked |
-| Semgrep and Trivy CLI flags, Docker image builds, compose hardening | **Not run**: verify with `docker compose build` and a real scan |
+---
 
-First real run: add a small public repo with a `package-lock.json`, scan it, and check the coverage table. If a Semgrep or Trivy flag differs in your pinned version, fix it in `backend/app/scanners/`.
+## ⚠️ Known Limitations
 
-## Stage 1 notes
-- Tables were created with `create_all` in Stage 1; Stage 2 replaced that with Alembic (PostgreSQL).
-- shadcn/ui, React Flow, TanStack Table and Lucide are added in the stages that need them.
+RepoSentry is an evolving security analysis platform. Some capabilities have important boundaries.
 
-## Cloud deployment preparation (free-tier demo architecture)
+- Scanner coverage depends on the availability and configuration of external scanner tools.
+- OSV vulnerability lookups require access to the OSV vulnerability service.
+- Semgrep registry rules may require network access; local rules can be configured.
+- EPSS and KEV enrichment depend on external threat intelligence feeds.
+- Trivy and other scanners may report partial coverage depending on repository contents.
+- Python dependency compatibility is not yet evaluated by the remediation engine.
+- npm compatibility analysis supports a defined subset of version ranges; unsupported expressions are classified as unknown.
+- Dependency compatibility does not guarantee application build or runtime success.
+- The risk-scoring model is heuristic and requires broader real-world evaluation.
+- CP-SAT may return a feasible rather than proven optimal solution when its time limit is reached.
+- The controlled research evaluation is based on synthetic data.
+- Manual screen-reader testing has not been completed.
 
-RepoSentry supports both local Docker Compose and a zero-cost cloud demo topology:
-- **Frontend:** Cloudflare Pages (`VITE_API_BASE_URL`)
-- **API:** Northflank Sandbox (`uvicorn app.main:app`)
-- **Worker:** Northflank manual job running RQ in burst mode (`rq worker scans --burst`)
-- **Database:** Neon PostgreSQL (`RS_DATABASE_URL`)
-- **Queue:** Upstash Redis (`RS_REDIS_URL`)
-- **Artifacts:** Cloudflare R2 private bucket (`RS_STORAGE_BACKEND=s3`)
+See [`docs/ACCEPTANCE.md`](docs/ACCEPTANCE.md) for detailed implementation status and verification notes.
 
-### Local development configuration
-Local Docker Compose uses `RS_STORAGE_BACKEND=local` (shared `/data/artifacts` volume) and `RS_WORKER_DISPATCH_MODE=local` (continuous `rq worker scans` container), with `VITE_API_BASE_URL` unset so Vite proxies `/api` to `http://api:8000` (or `http://localhost:8000`).
+---
 
-### Production environment variables
-See [`.env.example`](.env.example) for the complete list of placeholder variables:
-- **PostgreSQL & Redis:** `RS_DATABASE_URL`, `RS_REDIS_URL`
-- **CORS:** `RS_CORS_ORIGINS` as a JSON array (e.g. `["https://your-demo.pages.dev"]`; no wildcard `*` in production)
-- **Frontend:** `VITE_API_BASE_URL` (e.g. `https://your-api.northflank.app`)
-- **Private object storage (R2/S3):** `RS_STORAGE_BACKEND=s3`, `RS_S3_ENDPOINT_URL`, `RS_S3_BUCKET`, `RS_S3_ACCESS_KEY_ID`, `RS_S3_SECRET_ACCESS_KEY`, `RS_S3_REGION=auto`
-- **Worker dispatch:** `RS_WORKER_DISPATCH_MODE=northflank_job`, `RS_NORTHFLANK_API_TOKEN`, `RS_NORTHFLANK_PROJECT_ID`, `RS_NORTHFLANK_JOB_ID`
-- **Scan limits:** `RS_MAX_ACTIVE_SCANS=1` (recommended for free-tier concurrency)
+## 🛣️ Future Improvements
 
-### Build & runtime commands
-- **Frontend build (Cloudflare Pages):**
-  ```bash
-  cd frontend && npm ci && npm run build
-  ```
-- **Database migrations (run before starting API in production):**
-  ```bash
-  cd backend && alembic upgrade head
-  ```
-- **Backend API command (Northflank Sandbox):**
-  ```bash
-  uvicorn app.main:app --host 0.0.0.0 --port 8000
-  ```
-- **Worker job command (Northflank manual job, burst mode):**
-  ```bash
-  rq worker scans --burst --url "$RS_REDIS_URL"
-  ```
+Potential areas for continued development include:
 
-### Private artifact storage & free-tier limitations
-- Keep the Cloudflare R2 bucket **private** (no public bucket URL); only the API and worker hold `RS_S3_ACCESS_KEY_ID` / `RS_S3_SECRET_ACCESS_KEY`. Temporary Git clones and scanner workspaces remain local to the worker's ephemeral filesystem.
-- Free-tier constraints: set `RS_MAX_ACTIVE_SCANS=1` to stay within Northflank/Neon/Upstash memory and connection limits; cold starts on Northflank Sandbox or Neon may add a few seconds to the first request; burst workers exit once the `scans` queue is empty.
+- Expanded dependency ecosystem support.
+- Improved Python dependency compatibility analysis.
+- Broader real-world repository evaluation.
+- More advanced risk-scoring validation.
+- Additional security scanner integrations.
+- Improved optimization performance for large dependency graphs.
+- Expanded threat intelligence integrations.
+- Cloud deployment and operational monitoring.
+- Additional accessibility validation.
+- Automated CI verification and security regression testing.
+
+---
+
+## 👨‍💻 Author
+
+<div align="center">
+
+### Tejas Kumar S
+
+Computer Science Engineering Student | Software Developer
+
+[![GitHub](https://img.shields.io/badge/GitHub-tejass23106-181717?style=for-the-badge&logo=github)](https://github.com/tejass23106)
+
+[![RepoSentry](https://img.shields.io/badge/Project-RepoSentry-2563EB?style=for-the-badge&logo=github)](https://github.com/tejass23106/RepoSentry)
+
+</div>
+
+---
+
+<div align="center">
+
+**RepoSentry — From Security Findings to Intelligent Remediation.**
+
+Built with a focus on security, transparency, and explainable decision-making.
+
+</div>

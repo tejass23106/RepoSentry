@@ -1,17 +1,38 @@
+# ============================================
+# RepoSentry - Backend Dependencies
+# Python 3.12
+# ============================================
+
+# Web Framework
 fastapi>=0.115
 uvicorn[standard]>=0.32
+
+# Data Validation and Configuration
 pydantic>=2.9
 pydantic-settings>=2.6
+
+# Database
 sqlalchemy>=2.0
 psycopg[binary]>=3.2
+alembic>=1.14
+
+# Background Jobs and Queue
 redis>=5.2
 rq>=2.0
-pytest>=8.3
-httpx>=0.27
-alembic>=1.14
+
+# Dependency and Version Analysis
 packaging>=24.0
+
+# Remediation Optimization
 ortools>=9.11
+
+# Reporting and Document Generation
 reportlab>=4.2
 pypdf>=5.0
+
+# Cloud Object Storage
 boto3>=1.35
 
+# Testing
+pytest>=8.3
+httpx>=0.27
