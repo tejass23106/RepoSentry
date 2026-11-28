@@ -1,0 +1,134 @@
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "tailwindcss";
+
+/* Design tokens from PRD 8.2 */
+@theme {
+  --color-canvas: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-subtle: #f1f4f6;
+  --color-ink: #17212b;
+  --color-ink-2: #5e6b75;
+  --color-line: #dce3e8;
+  --color-brand: #315b73;
+  --color-sev-critical-bg: #fbe4e4; --color-sev-critical: #8a1c1c;
+  --color-sev-high-bg: #fdeadb;     --color-sev-high: #8f3e0c;
+  --color-sev-medium-bg: #fcf3d6;   --color-sev-medium: #7a5a00;
+  --color-sev-low-bg: #e3f3e6;      --color-sev-low: #1f5f2e;
+  --color-info-bg: #e8edf1;         --color-info: #44525d;
+
+  /* Typography */
+  --font-sans: "InterVariable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains MonoVariable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radius */
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-menu: 8px;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+/* Dark theme overrides */
+:root.dark {
+  color-scheme: dark;
+  --color-canvas: #0d1117;
+  --color-surface: #161b22;
+  --color-subtle: #1f2630;
+  --color-ink: #e6edf3;
+  --color-ink-2: #9ba8b6;
+  --color-line: #2d3642;
+  --color-brand: #2d6a8c;
+  --color-sev-critical-bg: #3b181b; --color-sev-critical: #f59a9a;
+  --color-sev-high-bg: #3b2313;     --color-sev-high: #f4ae78;
+  --color-sev-medium-bg: #362c11;   --color-sev-medium: #ebd07a;
+  --color-sev-low-bg: #15311d;      --color-sev-low: #85d498;
+  --color-info-bg: #1f2730;         --color-info: #b3c0cd;
+}
+
+:root.dark .text-brand {
+  color: #79b8da;
+}
+
+:root.dark .react-flow__controls-button {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-line);
+}
+
+:root.dark .react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  :root,
+  :root.dark {
+    color-scheme: light;
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-subtle: #f1f4f6;
+    --color-ink: #17212b;
+    --color-ink-2: #44525d;
+    --color-line: #dce3e8;
+    --color-brand: #315b73;
+    --color-sev-critical-bg: #fbe4e4; --color-sev-critical: #8a1c1c;
+    --color-sev-high-bg: #fdeadb;     --color-sev-high: #8f3e0c;
+    --color-sev-medium-bg: #fcf3d6;   --color-sev-medium: #7a5a00;
+    --color-sev-low-bg: #e3f3e6;      --color-sev-low: #1f5f2e;
+    --color-info-bg: #e8edf1;         --color-info: #44525d;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #17212b !important;
+  }
+
+  aside,
+  nav,
+  button,
+  .no-print,
+  [role="tablist"] {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  section,
+  tr {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Keyframes for Radix animated overlays and toasts */
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes fade-out { from { opacity: 1 } to { opacity: 0 } }
+@keyframes dialog-in {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.97) }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1) }
+}
+@keyframes slide-in-right {
+  from { transform: translateX(calc(100% + 1rem)); opacity: 0 }
+  to   { transform: translateX(0); opacity: 1 }
+}

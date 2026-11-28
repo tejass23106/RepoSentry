@@ -1,0 +1,735 @@
+{
+ "dataset": {
+  "name": "controlled-synthetic-fixture"
+ },
+ "run": {
+  "repository": "https://github.com/synthetic/controlled-fixture",
+  "commit": "ffffffffffffffffffffffffffffffffffffffff",
+  "scan_state": "complete",
+  "scoring model": "reposentry-heuristic@1.0.0",
+  "tools": "semgrep fixture (completed), osv-scanner fixture (completed), gitleaks fixture (completed), trivy fixture (completed)",
+  "feeds": "{\"kev\": {\"status\": \"ok\", \"snapshot_id\": \"f4f3569d-5eea-457c-a746-b4420e523b09\", \"catalog_date\": \"2030-01-01\", \"retrieved_at\": \"2026-11-18T11:42:58.202649+00:00\"}, \"epss\": {\"status\": \"ok\", \"snapshot_ids\": [\"0bd2f1cc-7e60-4ecf-bfd0-c2819dc7e1c0\"]}}",
+  "findings": 69,
+  "candidates": 41,
+  "evaluated": "2026-11-18T11:42:58.753050+00:00",
+  "scan started/finished": "2026-11-18T11:42:58.184466+00:00 / 2026-11-18T11:42:58.284250+00:00"
+ },
+ "limitations": [
+  "Effort units are relative heuristics, not engineering hours.",
+  "Weights and cutoffs of the v1 score are hypotheses; this report does not claim universal superiority.",
+  "A listed fixed version does not prove runtime compatibility; the compatibility ground truth comes from the label file.",
+  "Public repositories may not represent production exposure.",
+  "SYNTHETIC DATA: packages, advisories, exploitation labels and the EPSS/KEV noise are invented by research/controlled/make_fixture.py (seed 20261116). These numbers check the harness and pipeline; they are not evidence about real repositories."
+ ],
+ "budgets": [
+  4,
+  8,
+  12,
+  20
+ ],
+ "rq1": {
+  "A: CVSS only": {
+   "coverage_at_k": {
+    "1": 0.022,
+    "3": 0.052,
+    "5": 0.067,
+    "10": 0.17,
+    "20": 0.467
+   },
+   "k_for_80pct": 53
+  },
+  "B: CVSS + EPSS + KEV": {
+   "coverage_at_k": {
+    "1": 0.074,
+    "3": 0.156,
+    "5": 0.2,
+    "10": 0.296,
+    "20": 0.4
+   },
+   "k_for_80pct": 51
+  },
+  "Proposed (RepoSentry v1)": {
+   "coverage_at_k": {
+    "1": 0.074,
+    "3": 0.156,
+    "5": 0.2,
+    "10": 0.296,
+    "20": 0.496
+   },
+   "k_for_80pct": 51
+  },
+  "Ablation: no context": {
+   "coverage_at_k": {
+    "1": 0.022,
+    "3": 0.104,
+    "5": 0.2,
+    "10": 0.296,
+    "20": 0.496
+   },
+   "k_for_80pct": 51
+  },
+  "Ablation: no EPSS/KEV": {
+   "coverage_at_k": {
+    "1": 0.007,
+    "3": 0.089,
+    "5": 0.119,
+    "10": 0.17,
+    "20": 0.385
+   },
+   "k_for_80pct": 53
+  }
+ },
+ "rq2": {
+  "Optimizer (CP-SAT), proposed risk": {
+   "4": {
+    "actions": 4,
+    "effort": 4,
+    "findings": 9,
+    "ref_weight": 24,
+    "objective": 576.8,
+    "ref_per_effort": 6.0,
+    "status": "OPTIMAL",
+    "runtime_ms": 6,
+    "keys": [
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-14@2.1.3->2.1.5"
+    ]
+   },
+   "8": {
+    "actions": 7,
+    "effort": 8,
+    "findings": 16,
+    "ref_weight": 31,
+    "objective": 968.6,
+    "ref_per_effort": 3.875,
+    "status": "OPTIMAL",
+    "runtime_ms": 7,
+    "keys": [
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   },
+   "12": {
+    "actions": 10,
+    "effort": 12,
+    "findings": 22,
+    "ref_weight": 50,
+    "objective": 1254.6,
+    "ref_per_effort": 4.167,
+    "status": "OPTIMAL",
+    "runtime_ms": 6,
+    "keys": [
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-18@4.3.6->4.3.8",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-33@1.1.6->1.2.0",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   },
+   "20": {
+    "actions": 17,
+    "effort": 20,
+    "findings": 30,
+    "ref_weight": 62,
+    "objective": 1673.4,
+    "ref_per_effort": 3.1,
+    "status": "OPTIMAL",
+    "runtime_ms": 8,
+    "keys": [
+     "pkg-39@2.0.8->2.0.11",
+     "pkg-24@2.0.2->2.0.3",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-10@1.3.6->1.4.0",
+     "pkg-18@4.3.6->4.3.8",
+     "pkg-25@1.3.5->1.3.7",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-03@1.8.8->1.8.11",
+     "pkg-34@4.3.8->4.3.11",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-33@1.1.6->1.2.0",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-22@4.3.0->4.3.1",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   }
+  },
+  "Greedy baseline, proposed risk": {
+   "4": {
+    "actions": 4,
+    "effort": 4,
+    "findings": 9,
+    "ref_weight": 24,
+    "objective": 576.8,
+    "ref_per_effort": 6.0,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-12@2.3.8->2.3.11"
+    ]
+   },
+   "8": {
+    "actions": 8,
+    "effort": 8,
+    "findings": 17,
+    "ref_weight": 41,
+    "objective": 961.6,
+    "ref_per_effort": 5.125,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-16@1.6.1->1.6.4",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-18@4.3.6->4.3.8"
+    ]
+   },
+   "12": {
+    "actions": 10,
+    "effort": 12,
+    "findings": 22,
+    "ref_weight": 50,
+    "objective": 1254.6,
+    "ref_per_effort": 4.167,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-16@1.6.1->1.6.4",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-18@4.3.6->4.3.8",
+     "pkg-33@1.1.6->1.2.0"
+    ]
+   },
+   "20": {
+    "actions": 17,
+    "effort": 20,
+    "findings": 30,
+    "ref_weight": 62,
+    "objective": 1673.4,
+    "ref_per_effort": 3.1,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-16@1.6.1->1.6.4",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-18@4.3.6->4.3.8",
+     "pkg-33@1.1.6->1.2.0",
+     "pkg-39@2.0.8->2.0.11",
+     "pkg-25@1.3.5->1.3.7",
+     "pkg-22@4.3.0->4.3.1",
+     "pkg-10@1.3.6->1.4.0",
+     "pkg-03@1.8.8->1.8.11",
+     "pkg-24@2.0.2->2.0.3",
+     "pkg-34@4.3.8->4.3.11"
+    ]
+   }
+  },
+  "Finding-by-finding baseline": {
+   "4": {
+    "actions": 3,
+    "effort": 4,
+    "findings": 6,
+    "ref_weight": 25,
+    "objective": 411.6,
+    "ref_per_effort": 6.25,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-33@1.1.6->1.2.0"
+    ]
+   },
+   "8": {
+    "actions": 6,
+    "effort": 8,
+    "findings": 12,
+    "ref_weight": 31,
+    "objective": 761.7,
+    "ref_per_effort": 3.875,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-33@1.1.6->1.2.0",
+     "pkg-01@3.8.5->3.9.0",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-30@1.1.8->1.1.10"
+    ]
+   },
+   "12": {
+    "actions": 4,
+    "effort": 12,
+    "findings": 7,
+    "ref_weight": 28,
+    "objective": 482.6,
+    "ref_per_effort": 2.333,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-00@2.3.6->3.0.0",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-33@1.1.6->1.2.0"
+    ]
+   },
+   "20": {
+    "actions": 10,
+    "effort": 20,
+    "findings": 18,
+    "ref_weight": 39,
+    "objective": 1102.7,
+    "ref_per_effort": 1.95,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-00@2.3.6->3.0.0",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-33@1.1.6->1.2.0",
+     "pkg-01@3.8.5->3.9.0",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-32@1.6.8->1.6.10",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-08@1.7.3->1.8.0"
+    ]
+   }
+  },
+  "Ablation: no bundling (= finding-by-finding)": {
+   "4": {
+    "actions": 3,
+    "effort": 4,
+    "findings": 6,
+    "ref_weight": 25,
+    "objective": 411.6,
+    "ref_per_effort": 6.25,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-33@1.1.6->1.2.0"
+    ]
+   },
+   "8": {
+    "actions": 6,
+    "effort": 8,
+    "findings": 12,
+    "ref_weight": 31,
+    "objective": 761.7,
+    "ref_per_effort": 3.875,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-33@1.1.6->1.2.0",
+     "pkg-01@3.8.5->3.9.0",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-30@1.1.8->1.1.10"
+    ]
+   },
+   "12": {
+    "actions": 4,
+    "effort": 12,
+    "findings": 7,
+    "ref_weight": 28,
+    "objective": 482.6,
+    "ref_per_effort": 2.333,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-00@2.3.6->3.0.0",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-33@1.1.6->1.2.0"
+    ]
+   },
+   "20": {
+    "actions": 10,
+    "effort": 20,
+    "findings": 18,
+    "ref_weight": 39,
+    "objective": 1102.7,
+    "ref_per_effort": 1.95,
+    "status": "HEURISTIC",
+    "runtime_ms": 0,
+    "keys": [
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-00@2.3.6->3.0.0",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-33@1.1.6->1.2.0",
+     "pkg-01@3.8.5->3.9.0",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-32@1.6.8->1.6.10",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-08@1.7.3->1.8.0"
+    ]
+   }
+  },
+  "Ablation: optimizer, CVSS-only risk": {
+   "4": {
+    "actions": 4,
+    "effort": 4,
+    "findings": 9,
+    "ref_weight": 20,
+    "objective": 715.0,
+    "ref_per_effort": 5.0,
+    "status": "OPTIMAL",
+    "runtime_ms": 4,
+    "keys": [
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-35@3.1.5->3.1.7"
+    ]
+   },
+   "8": {
+    "actions": 7,
+    "effort": 8,
+    "findings": 16,
+    "ref_weight": 27,
+    "objective": 1200.0,
+    "ref_per_effort": 3.375,
+    "status": "OPTIMAL",
+    "runtime_ms": 6,
+    "keys": [
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   },
+   "12": {
+    "actions": 11,
+    "effort": 12,
+    "findings": 22,
+    "ref_weight": 46,
+    "objective": 1540.0,
+    "ref_per_effort": 3.833,
+    "status": "OPTIMAL",
+    "runtime_ms": 6,
+    "keys": [
+     "pkg-39@2.0.8->2.0.11",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-18@4.3.6->4.3.8",
+     "pkg-25@1.3.5->1.3.7",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   },
+   "20": {
+    "actions": 16,
+    "effort": 20,
+    "findings": 30,
+    "ref_weight": 58,
+    "objective": 2034.0,
+    "ref_per_effort": 2.9,
+    "status": "OPTIMAL",
+    "runtime_ms": 7,
+    "keys": [
+     "pkg-39@2.0.8->2.0.11",
+     "pkg-24@2.0.2->2.0.3",
+     "pkg-08@1.7.3->1.8.0",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-18@4.3.6->4.3.8",
+     "pkg-25@1.3.5->1.3.7",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-03@1.8.8->1.8.11",
+     "pkg-34@4.3.8->4.3.11",
+     "pkg-33@1.1.6->1.2.0",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-29@1.4.0->1.5.0",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   }
+  },
+  "Ablation: optimizer, no context": {
+   "4": {
+    "actions": 4,
+    "effort": 4,
+    "findings": 9,
+    "ref_weight": 24,
+    "objective": 556.0,
+    "ref_per_effort": 6.0,
+    "status": "OPTIMAL",
+    "runtime_ms": 4,
+    "keys": [
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-14@2.1.3->2.1.5"
+    ]
+   },
+   "8": {
+    "actions": 7,
+    "effort": 8,
+    "findings": 16,
+    "ref_weight": 31,
+    "objective": 922.2,
+    "ref_per_effort": 3.875,
+    "status": "OPTIMAL",
+    "runtime_ms": 7,
+    "keys": [
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   },
+   "12": {
+    "actions": 10,
+    "effort": 12,
+    "findings": 22,
+    "ref_weight": 50,
+    "objective": 1179.4,
+    "ref_per_effort": 4.167,
+    "status": "OPTIMAL",
+    "runtime_ms": 6,
+    "keys": [
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-18@4.3.6->4.3.8",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-33@1.1.6->1.2.0",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   },
+   "20": {
+    "actions": 16,
+    "effort": 20,
+    "findings": 30,
+    "ref_weight": 62,
+    "objective": 1555.5,
+    "ref_per_effort": 3.1,
+    "status": "OPTIMAL",
+    "runtime_ms": 7,
+    "keys": [
+     "pkg-39@2.0.8->2.0.11",
+     "pkg-08@1.7.3->1.8.0",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-10@1.3.6->1.4.0",
+     "pkg-18@4.3.6->4.3.8",
+     "pkg-25@1.3.5->1.3.7",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-03@1.8.8->1.8.11",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-33@1.1.6->1.2.0",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-22@4.3.0->4.3.1",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   }
+  },
+  "Ablation: optimizer, no EPSS/KEV": {
+   "4": {
+    "actions": 4,
+    "effort": 4,
+    "findings": 9,
+    "ref_weight": 20,
+    "objective": 675.1,
+    "ref_per_effort": 5.0,
+    "status": "OPTIMAL",
+    "runtime_ms": 4,
+    "keys": [
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-35@3.1.5->3.1.7"
+    ]
+   },
+   "8": {
+    "actions": 7,
+    "effort": 8,
+    "findings": 16,
+    "ref_weight": 27,
+    "objective": 1163.8,
+    "ref_per_effort": 3.375,
+    "status": "OPTIMAL",
+    "runtime_ms": 7,
+    "keys": [
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   },
+   "12": {
+    "actions": 11,
+    "effort": 12,
+    "findings": 22,
+    "ref_weight": 46,
+    "objective": 1518.3,
+    "ref_per_effort": 3.833,
+    "status": "OPTIMAL",
+    "runtime_ms": 6,
+    "keys": [
+     "pkg-39@2.0.8->2.0.11",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-18@4.3.6->4.3.8",
+     "pkg-25@1.3.5->1.3.7",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-29@1.4.0->1.4.3",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   },
+   "20": {
+    "actions": 16,
+    "effort": 20,
+    "findings": 30,
+    "ref_weight": 60,
+    "objective": 2017.6,
+    "ref_per_effort": 3.0,
+    "status": "OPTIMAL",
+    "runtime_ms": 8,
+    "keys": [
+     "pkg-39@2.0.8->2.0.11",
+     "pkg-24@2.0.2->2.0.3",
+     "pkg-12@2.3.8->2.3.11",
+     "pkg-10@1.3.6->1.4.0",
+     "pkg-18@4.3.6->4.3.8",
+     "pkg-25@1.3.5->1.3.7",
+     "pkg-32@1.6.8->1.7.0",
+     "pkg-09@2.3.0->2.3.1",
+     "pkg-03@1.8.8->1.8.11",
+     "pkg-34@4.3.8->4.3.11",
+     "pkg-33@1.1.6->1.2.0",
+     "pkg-30@1.1.8->1.1.10",
+     "pkg-29@1.4.0->1.5.0",
+     "pkg-35@3.1.5->3.1.7",
+     "pkg-14@2.1.3->2.1.5",
+     "pkg-16@1.6.1->1.6.4"
+    ]
+   }
+  }
+ },
+ "actions_for_80pct": {
+  "Optimizer (CP-SAT)": {
+   "budget": 26,
+   "actions": 20,
+   "effort": 26
+  },
+  "Greedy baseline": {
+   "budget": 27,
+   "actions": 22,
+   "effort": 27
+  },
+  "Finding-by-finding baseline": {
+   "budget": 51,
+   "actions": 24,
+   "effort": 51
+  }
+ },
+ "coverable": {
+  "coverable_findings": 49,
+  "coverable_ref_weight": 85
+ },
+ "rq3": {
+  "Compatibility-blind (all candidates)": {
+   "plans": 88,
+   "selected_actions": 1997,
+   "constraint_validity": 0.925,
+   "conflict_rate": 0.523
+  },
+  "Compatibility-aware (conflicts excluded)": {
+   "plans": 88,
+   "selected_actions": 1927,
+   "constraint_validity": 1.0,
+   "conflict_rate": 0.0
+  },
+  "Strict (constraint-consistent only)": {
+   "plans": 88,
+   "selected_actions": 1927,
+   "constraint_validity": 1.0,
+   "conflict_rate": 0.0
+  },
+  "conflict_label_quality": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "tp": 5,
+   "fp": 0,
+   "fn": 0
+  }
+ },
+ "normalization": {
+  "expected": 69,
+  "found": 69,
+  "matched": 69,
+  "precision": 1.0,
+  "recall": 1.0,
+  "severity_agreement": 1.0,
+  "missed": [],
+  "unexpected": []
+ },
+ "dedup": {
+  "merged_groups": 16,
+  "correct": 16,
+  "false_merges": 0,
+  "precision": 1.0,
+  "duplicate_recall": 1.0
+ }
+}

@@ -1,0 +1,563 @@
+{
+ "reference_weights": {
+  "RS-054EF8F7": 10,
+  "RS-15CC1CB9": 1,
+  "RS-EB02BEC7": 10,
+  "RS-4784EBE4": 3,
+  "RS-1FD510A0": 3,
+  "RS-60E0CE47": 3,
+  "RS-243B56CA": 3,
+  "RS-270AD5D2": 2,
+  "RS-51E8B736": 2,
+  "RS-9AC74656": 3,
+  "RS-BE332F10": 3,
+  "RS-E08E899F": 10,
+  "RS-30B2180B": 3,
+  "RS-7330A648": 3,
+  "RS-27A671D5": 3,
+  "RS-48EDA067": 1,
+  "RS-F617A840": 1,
+  "RS-2F95583E": 1,
+  "RS-512BC74E": 1,
+  "RS-9A18E56F": 1,
+  "RS-B7A38681": 1,
+  "RS-C66C3D58": 1,
+  "RS-18EFEA1E": 1,
+  "RS-35568B8B": 1,
+  "RS-B5EA218D": 1,
+  "RS-B17228F0": 1,
+  "RS-41D18A5B": 1,
+  "RS-686BA773": 1,
+  "RS-EE8E6925": 1,
+  "RS-F0D5D081": 3,
+  "RS-4B50434E": 1,
+  "RS-FD459D15": 1,
+  "RS-3646A0DC": 3,
+  "RS-238220FD": 1,
+  "RS-51C57A8C": 1,
+  "RS-5A320AD8": 1,
+  "RS-A7A0FD8F": 1,
+  "RS-D4D227DA": 1,
+  "RS-D5E22555": 1,
+  "RS-EA15953A": 1,
+  "RS-44990F7E": 3,
+  "RS-24127A5F": 1,
+  "RS-2E7C735B": 1,
+  "RS-490E42F0": 1,
+  "RS-6C922BB7": 1,
+  "RS-A75E5A87": 3,
+  "RS-A774DBB9": 1,
+  "RS-71C142A1": 3,
+  "RS-91B28D70": 1,
+  "RS-C38C34C9": 1,
+  "RS-FD74AA68": 1,
+  "RS-0B7EE85C": 1,
+  "RS-4E51611F": 1,
+  "RS-51A9C831": 1,
+  "RS-196B1B94": 1,
+  "RS-677EC5BD": 1,
+  "RS-4656908F": 1,
+  "RS-74F522EC": 1,
+  "RS-AD5A50D2": 10,
+  "RS-D02886B4": 1,
+  "RS-E0108859": 1,
+  "RS-F5FE41D5": 1,
+  "RS-DA77AA9B": 1,
+  "RS-1ACFDDAC": 1,
+  "RS-D66C4A85": 1,
+  "RS-672E88EE": 1,
+  "RS-7FB91FBA": 1,
+  "RS-E4F1FD63": 1,
+  "RS-002F8933": 1
+ },
+ "invalid_actions": [
+  "pkg-00@2.3.6->3.0.0",
+  "pkg-11@4.2.3->5.0.0",
+  "pkg-12@2.3.8->2.4.0",
+  "pkg-17@2.5.4->3.0.0",
+  "pkg-19@4.1.7->5.0.0"
+ ],
+ "expected_findings": [
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1001",
+   "where": "pkg-00@2.3.6",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1002",
+   "where": "pkg-30@1.1.8",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1003",
+   "where": "pkg-30@1.1.8",
+   "severity": "critical"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1004",
+   "where": "pkg-30@1.1.8",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1005",
+   "where": "pkg-26@3.3.5",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1006",
+   "where": "pkg-25@1.3.5",
+   "severity": "high"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1007",
+   "where": "pkg-35@3.1.5",
+   "severity": "critical"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1008",
+   "where": "pkg-35@3.1.5",
+   "severity": "critical"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1009",
+   "where": "pkg-35@3.1.5",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1010",
+   "where": "pkg-39@2.0.8",
+   "severity": "critical"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1011",
+   "where": "pkg-39@2.0.8",
+   "severity": "high"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1012",
+   "where": "pkg-06@3.0.3",
+   "severity": "low"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1013",
+   "where": "pkg-13@2.6.1",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1014",
+   "where": "pkg-32@1.6.8",
+   "severity": "critical"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1015",
+   "where": "pkg-32@1.6.8",
+   "severity": "critical"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1016",
+   "where": "pkg-32@1.6.8",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1017",
+   "where": "pkg-22@4.3.0",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1018",
+   "where": "pkg-03@1.8.8",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1019",
+   "where": "pkg-33@1.1.6",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1020",
+   "where": "pkg-33@1.1.6",
+   "severity": "high"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1021",
+   "where": "pkg-16@1.6.1",
+   "severity": "low"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1022",
+   "where": "pkg-16@1.6.1",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1023",
+   "where": "pkg-16@1.6.1",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1024",
+   "where": "pkg-37@1.3.1",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1025",
+   "where": "pkg-10@1.3.6",
+   "severity": "high"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1026",
+   "where": "pkg-10@1.3.6",
+   "severity": "low"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1027",
+   "where": "pkg-09@2.3.0",
+   "severity": "critical"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1028",
+   "where": "pkg-09@2.3.0",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1029",
+   "where": "pkg-09@2.3.0",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1030",
+   "where": "pkg-17@2.5.4",
+   "severity": "high"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1031",
+   "where": "pkg-17@2.5.4",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1032",
+   "where": "pkg-17@2.5.4",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1033",
+   "where": "pkg-21@4.8.3",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1034",
+   "where": "pkg-08@1.7.3",
+   "severity": "critical"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1035",
+   "where": "pkg-08@1.7.3",
+   "severity": "low"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1036",
+   "where": "pkg-36@1.5.4",
+   "severity": "low"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1037",
+   "where": "pkg-11@4.2.3",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1038",
+   "where": "pkg-11@4.2.3",
+   "severity": "low"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1039",
+   "where": "pkg-12@2.3.8",
+   "severity": "high"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1040",
+   "where": "pkg-12@2.3.8",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1041",
+   "where": "pkg-12@2.3.8",
+   "severity": "critical"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1042",
+   "where": "pkg-29@1.4.0",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1043",
+   "where": "pkg-29@1.4.0",
+   "severity": "high"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1044",
+   "where": "pkg-29@1.4.0",
+   "severity": "critical"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1045",
+   "where": "pkg-19@4.1.7",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1046",
+   "where": "pkg-19@4.1.7",
+   "severity": "low"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1047",
+   "where": "pkg-18@4.3.6",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1048",
+   "where": "pkg-18@4.3.6",
+   "severity": "low"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1049",
+   "where": "pkg-20@1.4.6",
+   "severity": "low"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1050",
+   "where": "pkg-01@3.8.5",
+   "severity": "critical"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1051",
+   "where": "pkg-34@4.3.8",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1052",
+   "where": "pkg-24@2.0.2",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1053",
+   "where": "pkg-24@2.0.2",
+   "severity": "low"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1054",
+   "where": "pkg-14@2.1.3",
+   "severity": "low"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1055",
+   "where": "pkg-14@2.1.3",
+   "severity": "medium"
+  },
+  {
+   "category": "dependency",
+   "id": "CVE-2030-1056",
+   "where": "pkg-14@2.1.3",
+   "severity": "medium"
+  },
+  {
+   "category": "sast",
+   "id": "python.lang.security.audit.eval-detected",
+   "where": "src/mod0.py:10",
+   "severity": "high"
+  },
+  {
+   "category": "sast",
+   "id": "javascript.express.security.audit.xss",
+   "where": "src/mod1.py:11",
+   "severity": "medium"
+  },
+  {
+   "category": "sast",
+   "id": "python.lang.security.audit.subprocess-shell-true",
+   "where": "src/mod2.py:12",
+   "severity": "high"
+  },
+  {
+   "category": "sast",
+   "id": "generic.secrets.password-in-url",
+   "where": "src/mod3.py:13",
+   "severity": "medium"
+  },
+  {
+   "category": "sast",
+   "id": "python.flask.security.debug-enabled",
+   "where": "src/mod4.py:14",
+   "severity": "medium"
+  },
+  {
+   "category": "sast",
+   "id": "javascript.lang.security.detect-eval",
+   "where": "src/mod5.py:15",
+   "severity": "low"
+  },
+  {
+   "category": "secret",
+   "id": "github-pat",
+   "where": "config0.py:3",
+   "severity": "high"
+  },
+  {
+   "category": "secret",
+   "id": "github-pat",
+   "where": "config1.py:3",
+   "severity": "high"
+  },
+  {
+   "category": "secret",
+   "id": "github-pat",
+   "where": "config2.py:3",
+   "severity": "high"
+  },
+  {
+   "category": "iac",
+   "id": "AVD-DS-000",
+   "where": "infra/Dockerfile0:2",
+   "severity": "high"
+  },
+  {
+   "category": "iac",
+   "id": "AVD-DS-001",
+   "where": "infra/Dockerfile1:2",
+   "severity": "medium"
+  },
+  {
+   "category": "iac",
+   "id": "AVD-DS-002",
+   "where": "infra/Dockerfile2:2",
+   "severity": "low"
+  },
+  {
+   "category": "iac",
+   "id": "AVD-DS-003",
+   "where": "infra/Dockerfile3:2",
+   "severity": "high"
+  }
+ ],
+ "duplicate_groups": [
+  [
+   "GHSA-0006",
+   "OSV-2030-0006"
+  ],
+  [
+   "GHSA-0007",
+   "OSV-2030-0007"
+  ],
+  [
+   "GHSA-0008",
+   "OSV-2030-0008"
+  ],
+  [
+   "GHSA-0012",
+   "OSV-2030-0012"
+  ],
+  [
+   "GHSA-0013",
+   "OSV-2030-0013"
+  ],
+  [
+   "GHSA-0018",
+   "OSV-2030-0018"
+  ],
+  [
+   "GHSA-0019",
+   "OSV-2030-0019"
+  ],
+  [
+   "GHSA-0020",
+   "OSV-2030-0020"
+  ],
+  [
+   "GHSA-0030",
+   "OSV-2030-0030"
+  ],
+  [
+   "GHSA-0033",
+   "OSV-2030-0033"
+  ],
+  [
+   "GHSA-0035",
+   "OSV-2030-0035"
+  ],
+  [
+   "GHSA-0039",
+   "OSV-2030-0039"
+  ],
+  [
+   "GHSA-0043",
+   "OSV-2030-0043"
+  ],
+  [
+   "GHSA-0045",
+   "OSV-2030-0045"
+  ],
+  [
+   "GHSA-0049",
+   "OSV-2030-0049"
+  ],
+  [
+   "GHSA-0055",
+   "OSV-2030-0055"
+  ]
+ ],
+ "notes": "Synthetic. Reference weights: exploited=10, likely=3, unlikely=1 (dependencies); secrets 10/3; SAST 3/1; IaC 2/1."
+}

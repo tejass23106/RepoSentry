@@ -1,0 +1,413 @@
+rules:
+  # ---------------------------------------------------------------------------
+  # 1. SQL Injection
+  # ---------------------------------------------------------------------------
+  - id: rs-sql-injection-py
+    message: "Potential SQL injection: untrusted input formatted or concatenated into SQL statement."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: $CUR.execute(f"...{$X}...")
+          - pattern: $CUR.execute("..." % ($X, ...))
+          - pattern: $CUR.execute("..." % $X)
+          - pattern: $CUR.execute("...".format(...))
+          - pattern: $CUR.execute($QUERY + $X, ...)
+          - pattern: $CONN.execute(f"...{$X}...")
+          - pattern: $CONN.execute("..." % ($X, ...))
+          - pattern: $CONN.execute("..." % $X)
+          - pattern: $CONN.execute("...".format(...))
+          - pattern: $CONN.execute($QUERY + $X, ...)
+      - pattern-not: $CUR.execute("...", (...))
+      - pattern-not: $CUR.execute("...", [...])
+      - pattern-not: $CONN.execute("...", (...))
+      - pattern-not: $CONN.execute("...", [...])
+
+  - id: rs-sql-injection-js
+    message: "Potential SQL injection: untrusted input dynamically interpolated into database query."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: $DB.query(`...${$X}...`, ...)
+          - pattern: $DB.query("..." + $X, ...)
+          - pattern: $CONN.query(`...${$X}...`, ...)
+          - pattern: $CONN.query("..." + $X, ...)
+      - pattern-not: $DB.query("...", [...])
+      - pattern-not: $CONN.query("...", [...])
+
+  # ---------------------------------------------------------------------------
+  # 2. Command Injection
+  # ---------------------------------------------------------------------------
+  - id: rs-command-injection-py
+    message: "Potential command injection: process executed with dynamically constructed command string."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: os.system($CMD)
+          - pattern: os.popen($CMD)
+          - pattern: subprocess.call(f"...{$X}...", ..., shell=True, ...)
+          - pattern: subprocess.call("..." + $X, ..., shell=True, ...)
+          - pattern: subprocess.call("..." % $X, ..., shell=True, ...)
+          - pattern: subprocess.call("...".format(...), ..., shell=True, ...)
+          - pattern: subprocess.run(f"...{$X}...", ..., shell=True, ...)
+          - pattern: subprocess.run("..." + $X, ..., shell=True, ...)
+          - pattern: subprocess.run("..." % $X, ..., shell=True, ...)
+          - pattern: subprocess.run("...".format(...), ..., shell=True, ...)
+          - pattern: subprocess.Popen(f"...{$X}...", ..., shell=True, ...)
+          - pattern: subprocess.Popen("..." + $X, ..., shell=True, ...)
+          - pattern: subprocess.Popen("..." % $X, ..., shell=True, ...)
+          - pattern: subprocess.Popen("...".format(...), ..., shell=True, ...)
+      - pattern-not: os.system("...")
+      - pattern-not: os.popen("...")
+
+  - id: rs-command-injection-js
+    message: "Potential command injection: child process executed with dynamic command."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: child_process.exec(`...${$X}...`, ...)
+          - pattern: child_process.execSync(`...${$X}...`, ...)
+          - pattern: child_process.exec("..." + $X, ...)
+          - pattern: child_process.execSync("..." + $X, ...)
+          - pattern: exec(`...${$X}...`, ...)
+          - pattern: execSync(`...${$X}...`, ...)
+          - pattern: exec("..." + $X, ...)
+          - pattern: execSync("..." + $X, ...)
+      - pattern-not: child_process.exec("...", ...)
+      - pattern-not: child_process.execSync("...", ...)
+      - pattern-not: exec("...", ...)
+      - pattern-not: execSync("...", ...)
+
+  # ---------------------------------------------------------------------------
+  # 3. Hardcoded Credentials and API Keys
+  # ---------------------------------------------------------------------------
+  - id: rs-hardcoded-secret
+    message: "Hardcoded secret or API key credential identified."
+    languages: [python, javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "A07:2021 - Identification and Authentication Failures"
+    patterns:
+      - pattern-either:
+          - pattern-regex: "AKIA[0-9A-Z]{16}"
+          - pattern-regex: "-----BEGIN (RSA |EC |DSA |OPENSSH )?PRIVATE KEY-----"
+          - pattern-regex: "gh[pousr]_[A-Za-z0-9_]{36,}"
+          - pattern-regex: "(?i)(api[_-]?key|secret[_-]?key|auth[_-]?token)\\s*=\\s*['\"][A-Za-z0-9_=-]{20,}['\"]"
+
+  # ---------------------------------------------------------------------------
+  # 4. Insecure Deserialization
+  # ---------------------------------------------------------------------------
+  - id: rs-insecure-deserialization-py
+    message: "Insecure deserialization using pickle or unsafe YAML loader can execute arbitrary code."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+      owasp: "A08:2021 - Software and Data Integrity Failures"
+    patterns:
+      - pattern-either:
+          - pattern: pickle.loads(...)
+          - pattern: pickle.load(...)
+          - pattern: _pickle.loads(...)
+          - pattern: _pickle.load(...)
+          - pattern: yaml.load(..., Loader=yaml.Loader, ...)
+          - pattern: yaml.load(..., Loader=yaml.UnsafeLoader, ...)
+          - pattern: yaml.unsafe_load(...)
+
+  - id: rs-insecure-deserialization-js
+    message: "Insecure deserialization of untrusted data in JavaScript/Node.js."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+      owasp: "A08:2021 - Software and Data Integrity Failures"
+    patterns:
+      - pattern-either:
+          - pattern: serialize.unserialize(...)
+          - pattern: nodeSerialize.unserialize(...)
+
+  # ---------------------------------------------------------------------------
+  # 5. Path Traversal
+  # ---------------------------------------------------------------------------
+  - id: rs-path-traversal-py
+    message: "Potential path traversal: file access using dynamically concatenated path."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      owasp: "A01:2021 - Broken Access Control"
+    patterns:
+      - pattern-either:
+          - pattern: open(f"...{$X}...", ...)
+          - pattern: open("..." + $X, ...)
+          - pattern: open(os.path.join($BASE, $X), ...)
+          - pattern: open(Path($BASE) / $X, ...)
+          - pattern: os.remove(f"...{$X}...", ...)
+          - pattern: os.remove("..." + $X, ...)
+          - pattern: os.unlink(f"...{$X}...", ...)
+          - pattern: os.unlink("..." + $X, ...)
+      - pattern-not: open("...", ...)
+      - pattern-not: open(os.path.join($BASE, "..."), ...)
+      - pattern-not: os.remove("...", ...)
+      - pattern-not: os.unlink("...", ...)
+
+  - id: rs-path-traversal-js
+    message: "Potential path traversal: file system operation using dynamic path."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      owasp: "A01:2021 - Broken Access Control"
+    patterns:
+      - pattern-either:
+          - pattern: fs.readFile(`...${$X}...`, ...)
+          - pattern: fs.readFileSync(`...${$X}...`, ...)
+          - pattern: fs.readFile("..." + $X, ...)
+          - pattern: fs.readFileSync("..." + $X, ...)
+          - pattern: fs.readFile(path.join($BASE, $X), ...)
+          - pattern: fs.readFileSync(path.join($BASE, $X), ...)
+          - pattern: fs.createReadStream(`...${$X}...`, ...)
+          - pattern: fs.createReadStream("..." + $X, ...)
+          - pattern: fs.createReadStream(path.join($BASE, $X), ...)
+      - pattern-not: fs.readFile("...", ...)
+      - pattern-not: fs.readFileSync("...", ...)
+      - pattern-not: fs.readFile(path.join($BASE, "..."), ...)
+      - pattern-not: fs.readFileSync(path.join($BASE, "..."), ...)
+      - pattern-not: fs.createReadStream("...", ...)
+      - pattern-not: fs.createReadStream(path.join($BASE, "..."), ...)
+
+  # ---------------------------------------------------------------------------
+  # 6. Cross-Site Scripting (XSS)
+  # ---------------------------------------------------------------------------
+  - id: rs-xss-js
+    message: "Potential Cross-Site Scripting (XSS): writing unescaped dynamic content to DOM."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = $X
+          - pattern: $EL.outerHTML = $X
+          - pattern: document.write($X)
+          - pattern: document.writeln($X)
+      - pattern-not: $EL.innerHTML = "..."
+      - pattern-not: $EL.outerHTML = "..."
+      - pattern-not: document.write("...")
+      - pattern-not: document.writeln("...")
+
+  - id: rs-xss-py
+    message: "Potential Cross-Site Scripting (XSS): rendering unescaped dynamic template strings."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: flask.render_template_string(f"...{$X}...", ...)
+          - pattern: flask.render_template_string("..." + $X, ...)
+          - pattern: flask.render_template_string("..." % $X, ...)
+          - pattern: render_template_string(f"...{$X}...", ...)
+          - pattern: render_template_string("..." + $X, ...)
+          - pattern: render_template_string("..." % $X, ...)
+      - pattern-not: flask.render_template_string("...", ...)
+      - pattern-not: render_template_string("...", ...)
+
+  # ---------------------------------------------------------------------------
+  # 7. Weak Cryptographic Algorithms
+  # ---------------------------------------------------------------------------
+  - id: rs-weak-crypto-py
+    message: "Use of weak cryptographic hash or cipher (MD5, SHA1, DES, RC4) is insecure for security contexts."
+    languages: [python]
+    severity: WARNING
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      owasp: "A02:2021 - Cryptographic Failures"
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5(...)
+          - pattern: hashlib.sha1(...)
+          - pattern: Crypto.Cipher.DES.new(...)
+          - pattern: Crypto.Cipher.ARC4.new(...)
+          - pattern: Cryptodome.Cipher.DES.new(...)
+          - pattern: Cryptodome.Cipher.ARC4.new(...)
+
+  - id: rs-weak-crypto-js
+    message: "Use of weak cryptographic hash (MD5, SHA1) in Node.js crypto module."
+    languages: [javascript, typescript]
+    severity: WARNING
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      owasp: "A02:2021 - Cryptographic Failures"
+    patterns:
+      - pattern-either:
+          - pattern: crypto.createHash("md5")
+          - pattern: crypto.createHash("sha1")
+
+  # ---------------------------------------------------------------------------
+  # 8. Dangerous eval / exec Usage
+  # ---------------------------------------------------------------------------
+  - id: rs-dangerous-eval-py
+    message: "Dynamic code execution using eval or exec can lead to remote code execution."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: eval($X, ...)
+          - pattern: exec($X, ...)
+      - pattern-not: eval("...", ...)
+      - pattern-not: exec("...", ...)
+
+  - id: rs-dangerous-eval-js
+    message: "Dynamic code evaluation via eval or Function constructor allows arbitrary code execution."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"
+      owasp: "A03:2021 - Injection"
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: window.eval($X)
+          - pattern: new Function(..., $X)
+      - pattern-not: eval("...")
+      - pattern-not: window.eval("...")
+      - pattern-not: new Function(..., "...")
+
+  # ---------------------------------------------------------------------------
+  # 9. Server-Side Request Forgery (SSRF)
+  # ---------------------------------------------------------------------------
+  - id: rs-ssrf-py
+    message: "Potential SSRF: HTTP request made to dynamically constructed or untrusted URL."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "medium"
+      cwe: "CWE-918: Server-Side Request Forgery (SSRF)"
+      owasp: "A10:2021 - Server-Side Request Forgery (SSRF)"
+    patterns:
+      - pattern-either:
+          - pattern: requests.get($URL, ...)
+          - pattern: requests.post($URL, ...)
+          - pattern: requests.put($URL, ...)
+          - pattern: requests.delete($URL, ...)
+          - pattern: urllib.request.urlopen($URL, ...)
+          - pattern: httpx.get($URL, ...)
+          - pattern: httpx.post($URL, ...)
+      - pattern-not: requests.get("...", ...)
+      - pattern-not: requests.post("...", ...)
+      - pattern-not: requests.put("...", ...)
+      - pattern-not: requests.delete("...", ...)
+      - pattern-not: urllib.request.urlopen("...", ...)
+      - pattern-not: httpx.get("...", ...)
+      - pattern-not: httpx.post("...", ...)
+
+  - id: rs-ssrf-js
+    message: "Potential SSRF: HTTP request made to dynamically supplied URL."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      category: "security"
+      confidence: "medium"
+      cwe: "CWE-918: Server-Side Request Forgery (SSRF)"
+      owasp: "A10:2021 - Server-Side Request Forgery (SSRF)"
+    patterns:
+      - pattern-either:
+          - pattern: fetch($URL, ...)
+          - pattern: axios.get($URL, ...)
+          - pattern: axios.post($URL, ...)
+          - pattern: http.get($URL, ...)
+          - pattern: https.get($URL, ...)
+      - pattern-not: fetch("...", ...)
+      - pattern-not: axios.get("...", ...)
+      - pattern-not: axios.post("...", ...)
+      - pattern-not: http.get("...", ...)
+      - pattern-not: https.get("...", ...)
+
+  # ---------------------------------------------------------------------------
+  # 10. Insecure Temporary File Handling
+  # ---------------------------------------------------------------------------
+  - id: rs-insecure-tempfile-py
+    message: "Insecure temporary file creation: mktemp is prone to race conditions, or NamedTemporaryFile is unlinked."
+    languages: [python]
+    severity: WARNING
+    metadata:
+      category: "security"
+      confidence: "high"
+      cwe: "CWE-377: Insecure Temporary File"
+      owasp: "A01:2021 - Broken Access Control"
+    patterns:
+      - pattern-either:
+          - pattern: tempfile.mktemp(...)
+          - pattern: tempfile.NamedTemporaryFile(..., delete=False, ...)
+          - pattern: open("/tmp/" + $X, ...)
+          - pattern: open(f"/tmp/{$X}", ...)
+
+  - id: rs-insecure-tempfile-js
+    message: "Writing insecure temporary files directly to /tmp."
+    languages: [javascript, typescript]
+    severity: WARNING
+    metadata:
+      category: "security"
+      confidence: "medium"
+      cwe: "CWE-377: Insecure Temporary File"
+      owasp: "A01:2021 - Broken Access Control"
+    patterns:
+      - pattern-either:
+          - pattern: fs.openSync("/tmp/" + $X, ...)
+          - pattern: fs.writeFileSync("/tmp/" + $X, ...)
+          - pattern: fs.writeFile("/tmp/" + $X, ...)
+          - pattern: fs.writeFileSync(`/tmp/${$X}`, ...)
+          - pattern: fs.writeFile(`/tmp/${$X}`, ...)

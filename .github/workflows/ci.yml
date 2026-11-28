@@ -1,0 +1,46 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r backend/requirements.txt
+      - run: cd backend && python -m pytest -q
+      - run: cd backend && RS_DATABASE_URL=sqlite:////tmp/ci.db alembic upgrade head && RS_DATABASE_URL=sqlite:////tmp/ci.db alembic check
+  backend-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: {POSTGRES_USER: reposentry, POSTGRES_PASSWORD: reposentry, POSTGRES_DB: reposentry}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U reposentry" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r backend/requirements.txt
+      - run: cd backend && RS_DATABASE_URL=postgresql+psycopg://reposentry:reposentry@localhost:5432/reposentry alembic upgrade head
+      - run: cd backend && RS_TEST_DATABASE_URL=postgresql+psycopg://reposentry:reposentry@localhost:5432/reposentry python -m pytest -q
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: cd frontend && npm ci && npm test && npm run build
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: pip install -r backend/requirements.txt -r e2e/requirements.txt
+      - run: playwright install --with-deps chromium
+      - run: cd frontend && npm ci && npm run build
+      - run: python -m pytest e2e

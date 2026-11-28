@@ -1,0 +1,99 @@
+# Worker image: git + pinned scanners. Runs as non‑root.
+FROM python:3.12-slim
+
+# ------------------------------------------------------------------
+# Versions (single source of truth – easy to bump)
+# ------------------------------------------------------------------
+ARG SEMGREP_VERSION=1.100.0
+ARG GITLEAKS_VERSION=8.21.2
+ARG OSV_VERSION=2.0.0
+ARG TRIVY_VERSION=0.58.2
+
+# ------------------------------------------------------------------
+# Base packages
+# ------------------------------------------------------------------
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        ca-certificates curl git && \
+    rm -rf /var/lib/apt/lists/*
+
+# ------------------------------------------------------------------
+# Gitleaks
+# ------------------------------------------------------------------
+RUN set -eux; \
+    curl -fL --retry 5 --retry-all-errors --connect-timeout 30 \
+        -o /tmp/gitleaks.tar.gz \
+        https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz; \
+    curl -fL --retry 5 --retry-all-errors --connect-timeout 30 \
+        -o /tmp/gitleaks_checksums.txt \
+        https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_checksums.txt; \
+    (cd /tmp && grep "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz$" gitleaks_checksums.txt | sed 's#  .*#  gitleaks.tar.gz#' | sha256sum -c -); \
+    tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks; \
+    chmod +x /usr/local/bin/gitleaks; \
+    rm /tmp/gitleaks.tar.gz
+
+# ------------------------------------------------------------------
+# OSV‑scanner
+# ------------------------------------------------------------------
+RUN set -eux; \
+    curl -fL --retry 5 --retry-all-errors --connect-timeout 30 \
+        -o /usr/local/bin/osv-scanner \
+        https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/osv-scanner_linux_amd64; \
+    curl -fL --retry 5 --retry-all-errors --connect-timeout 30 \
+        -o /tmp/osv-scanner_SHA256SUMS \
+        https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/osv-scanner_SHA256SUMS; \
+    (cd /tmp && grep "osv-scanner_linux_amd64$" osv-scanner_SHA256SUMS | sed 's#  .*#  /usr/local/bin/osv-scanner#' | sha256sum -c -); \
+    chmod +x /usr/local/bin/osv-scanner
+
+# ------------------------------------------------------------------
+# Trivy – use the official install script (guaranteed to pick the right asset)
+# ------------------------------------------------------------------
+# Trivy binary from the official image
+COPY --from=aquasec/trivy:0.58.2 /usr/local/bin/trivy /usr/local/bin/trivy
+RUN trivy --version
+
+
+# ------------------------------------------------------------------
+# Python tooling: Semgrep installed with pinned OpenTelemetry stack
+# ------------------------------------------------------------------
+RUN python -m venv /opt/semgrep && \
+    /opt/semgrep/bin/pip install --no-cache-dir --default-timeout=120 \
+        semgrep==${SEMGREP_VERSION} \
+        opentelemetry-api==1.25.0 \
+        opentelemetry-sdk==1.25.0 \
+        opentelemetry-exporter-otlp-proto-http==1.25.0 \
+        opentelemetry-proto==1.25.0 \
+        opentelemetry-semantic-conventions==0.46b0 \
+        opentelemetry-instrumentation==0.46b0 \
+        opentelemetry-instrumentation-requests==0.46b0 \
+        "protobuf<5.0,>=3.19" \
+        setuptools && \
+    ln -sf /opt/semgrep/bin/semgrep /usr/local/bin/semgrep
+RUN /opt/semgrep/bin/pip install --no-cache-dir "setuptools<70"
+
+
+# ------------------------------------------------------------------
+# Create non‑root user and set up writable dirs (still read‑only for the container)
+# ------------------------------------------------------------------
+RUN useradd --create-home --uid 10001 reposentry && \
+    mkdir -p /data/artifacts /data/workspaces && \
+    chown -R reposentry:reposentry /data
+
+WORKDIR /app
+
+# ------------------------------------------------------------------
+# Application dependencies (independent of API image)
+# ------------------------------------------------------------------
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt && \
+    rm -f /usr/local/bin/semgrep && \
+    printf '#!/bin/sh\nexport HOME="${HOME:-/tmp}"\nif [ "$HOME" = "/home/reposentry" ] || [ ! -w "$HOME" ]; then\n  export HOME=/tmp\nfi\nexec /opt/semgrep/bin/pysemgrep "$@"\n' > /usr/local/bin/semgrep && \
+    chmod +x /usr/local/bin/semgrep
+
+COPY . .
+
+ENV PYTHONPATH=/app \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+USER reposentry

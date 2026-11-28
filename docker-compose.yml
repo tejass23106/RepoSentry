@@ -1,0 +1,65 @@
+# RepoSentry local stack (PRD 13.3). Ports are published on localhost only (SEC-11).
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: reposentry
+      POSTGRES_PASSWORD: reposentry
+      POSTGRES_DB: reposentry
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reposentry"]
+      interval: 5s
+      retries: 10
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+  api:
+    build: ./backend
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment: &env
+      RS_DATABASE_URL: postgresql+psycopg://reposentry:reposentry@postgres:5432/reposentry
+      RS_REDIS_URL: redis://redis:6379/0
+    volumes: [artifacts:/data/artifacts]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/v1/health/ready', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      retries: 12
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    ports: ["127.0.0.1:8000:8000"]
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    command: rq worker scans --url redis://redis:6379/0
+    environment: *env
+    volumes: [artifacts:/data/artifacts]
+    tmpfs:                       # ephemeral clones and scanner caches, wiped on restart (SEC-07)
+      - /data/workspaces:size=2g,uid=10001
+      - /tmp:size=1g,uid=10001
+    read_only: true              # SEC-05 hardening
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 3g
+    pids_limit: 512
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  frontend:
+    image: node:22
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    environment:
+      VITE_API_PROXY: http://api:8000
+    volumes: ["./frontend:/app"]
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  pgdata:
+  artifacts:

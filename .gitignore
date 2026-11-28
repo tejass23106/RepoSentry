@@ -1,0 +1,31 @@
+# Environment files (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Node / Frontend
+node_modules/
+dist/
+
+# Logs & runtime dumps
+*.log
+dump.rdb
+
+# Local storage & temporary scan workspaces
+data/
+artifacts/
+workspaces/
+tmp_test*/
+e2e/stack.log
+e2e/screenshots/
+
+# Deployment audit reports
+deployment-*.txt
