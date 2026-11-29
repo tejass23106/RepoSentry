@@ -6,34 +6,33 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.auth import get_current_user
 from app.core.errors import AppError
 from app.db.session import get_db
-from app.models import DependencyEdge, Finding, Package, Policy, RemediationAction, RemediationPlan, Scan
+from app.core.ownership import plan_for_user, scan_for_user
+from app.models import DependencyEdge, Finding, Package, Policy, RemediationAction, RemediationPlan, Scan, User
 from app.services.policies import default_snapshot, snapshot
 from app.remediation.planner import ALGORITHMS, LIMITATIONS, run_plan
 from app.schemas.remediation import (CandidateOut, CoveredFinding, PlanActionOut, PlanOut, PlanRequest, PlanSet)
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(get_current_user)])
 
 
-def _scan(db: Session, scan_id: uuid.UUID) -> Scan:
-    scan = db.get(Scan, scan_id)
-    if not scan:
-        raise AppError("SCAN_NOT_FOUND", "Scan not found.", 404)
-    return scan
+def _scan(db: Session, scan_id: uuid.UUID, user: User) -> Scan:
+    return scan_for_user(db, scan_id, user)
 
 
-def _covered(db: Session, ids) -> dict[str, CoveredFinding]:
+def _covered(db: Session, ids, scan_id: uuid.UUID) -> dict[str, CoveredFinding]:
     uids = [uuid.UUID(i) for i in ids]
     if not uids:
         return {}
     return {str(f.id): CoveredFinding(id=str(f.id), display_id=f.display_id, title=f.title, score=f.score,
                                       severity=f.severity)
-            for f in db.scalars(select(Finding).where(Finding.id.in_(uids)))}
+            for f in db.scalars(select(Finding).where(Finding.id.in_(uids), Finding.scan_id == scan_id))}
 
 
 def plan_out(db: Session, plan: RemediationPlan) -> PlanOut:
-    finds = _covered(db, {i for pa in plan.plan_actions for i in pa.covered_ids})
+    finds = _covered(db, {i for pa in plan.plan_actions for i in pa.covered_ids}, plan.scan_id)
     actions = []
     for pa in plan.plan_actions:
         a, pkg = pa.action, pa.action.package
@@ -55,12 +54,13 @@ def plan_out(db: Session, plan: RemediationPlan) -> PlanOut:
 
 
 @router.post("/scans/{scan_id}/remediation-plans", response_model=PlanSet, status_code=201)
-def create_plans(scan_id: uuid.UUID, body: PlanRequest, db: Session = Depends(get_db)):
-    scan = _scan(db, scan_id)
+def create_plans(scan_id: uuid.UUID, body: PlanRequest, db: Session = Depends(get_db),
+                 user: User = Depends(get_current_user)):
+    scan = _scan(db, scan_id, user)
     if scan.state not in ("complete", "partial"):
         raise AppError("SCAN_NOT_READY", "Plans can be generated once the scan has finished.", 409)
     if body.policy_id:
-        p = db.get(Policy, body.policy_id)
+        p = db.scalar(select(Policy).where(Policy.id == body.policy_id, Policy.user_id == user.id))
         if not p:
             raise AppError("POLICY_NOT_FOUND", "Policy not found.", 404)
         policy = {**snapshot(p), "source": "request"}
@@ -73,24 +73,22 @@ def create_plans(scan_id: uuid.UUID, body: PlanRequest, db: Session = Depends(ge
 
 
 @router.get("/scans/{scan_id}/remediation-plans", response_model=PlanSet)
-def list_plans(scan_id: uuid.UUID, db: Session = Depends(get_db)):
-    scan = _scan(db, scan_id)
+def list_plans(scan_id: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    scan = _scan(db, scan_id, user)
     return PlanSet(plans=[plan_out(db, p) for p in reversed(scan.plans)])
 
 
 @router.get("/remediation-plans/{plan_id}", response_model=PlanOut)
-def get_plan(plan_id: uuid.UUID, db: Session = Depends(get_db)):
-    plan = db.get(RemediationPlan, plan_id)
-    if not plan:
-        raise AppError("PLAN_NOT_FOUND", "Remediation plan not found.", 404)
+def get_plan(plan_id: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    plan = plan_for_user(db, plan_id, user)
     return plan_out(db, plan)
 
 
 @router.get("/scans/{scan_id}/remediation-candidates")
-def candidates(scan_id: uuid.UUID, db: Session = Depends(get_db)):
-    _scan(db, scan_id)
+def candidates(scan_id: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    _scan(db, scan_id, user)
     actions = db.scalars(select(RemediationAction).where(RemediationAction.scan_id == scan_id)).all()
-    finds = _covered(db, {i for a in actions for i in a.covered_findings})
+    finds = _covered(db, {i for a in actions for i in a.covered_findings}, scan_id)
     out = []
     for a in actions:
         pkg = a.package
@@ -111,9 +109,10 @@ def candidates(scan_id: uuid.UUID, db: Session = Depends(get_db)):
 
 @router.get("/scans/{scan_id}/dependencies")
 def dependencies(scan_id: uuid.UUID, db: Session = Depends(get_db), vulnerable_only: bool = True,
-                 q: str | None = Query(None, max_length=100), limit: int = Query(150, ge=1, le=500)):
+                 q: str | None = Query(None, max_length=100), limit: int = Query(150, ge=1, le=500),
+                 user: User = Depends(get_current_user)):
     """A filtered subgraph (never the whole graph): vulnerable packages plus the paths that lead to them."""
-    _scan(db, scan_id)
+    _scan(db, scan_id, user)
     pk = {p.id: p for p in db.scalars(select(Package).where(Package.scan_id == scan_id))}
     edges = db.scalars(select(DependencyEdge).where(DependencyEdge.scan_id == scan_id)).all()
     findings = db.scalars(select(Finding).where(Finding.scan_id == scan_id, Finding.package_id.is_not(None))).all()

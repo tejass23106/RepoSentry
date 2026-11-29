@@ -5,6 +5,7 @@ import { LayoutDashboard, FolderGit2, Settings, Menu, X, Shield, Sun, Moon, Keyb
 import { IconButton } from "./ui/IconButton";
 import { useTheme } from "../lib/theme";
 import { useShortcuts } from "../lib/shortcuts";
+import { useAuth } from "../lib/auth";
 
 const NAV_ITEMS = [
   { to: "/overview", label: "Overview", icon: LayoutDashboard },
@@ -16,6 +17,17 @@ export function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { resolvedTheme, toggleTheme } = useTheme();
   const { setHelpOpen } = useShortcuts();
+  const { user, logout } = useAuth();
+  const [logoutError, setLogoutError] = useState("");
+
+  async function signOut() {
+    setLogoutError("");
+    try {
+      await logout();
+    } catch (error) {
+      setLogoutError(error instanceof Error ? error.message : "Unable to sign out.");
+    }
+  }
 
   return (
     <div className="min-h-screen bg-canvas md:flex">
@@ -90,6 +102,13 @@ export function Layout() {
             </div>
 
             <div className="space-y-2 border-t border-line pt-4 text-xs text-ink-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate">{user?.email}</span>
+                <button type="button" onClick={() => void signOut()} className="font-medium text-brand underline">
+                  Sign out
+                </button>
+              </div>
+              {logoutError && <p role="alert" className="text-red-600">{logoutError}</p>}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -150,6 +169,13 @@ export function Layout() {
         </div>
 
         <div className="space-y-2 border-t border-line/50 p-3 text-[11px] text-ink-2">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="truncate">{user?.email}</span>
+            <button type="button" onClick={() => void signOut()} className="font-medium text-brand underline">
+              Sign out
+            </button>
+          </div>
+          {logoutError && <p role="alert" className="px-1 text-red-600">{logoutError}</p>}
           <div className="flex items-center gap-1.5">
             <button
               type="button"

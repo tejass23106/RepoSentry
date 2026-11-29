@@ -2,7 +2,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Boolean, false, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import JSON, Boolean, false, true, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint, Uuid, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -14,17 +14,45 @@ class Base(DeclarativeBase):
     pass
 
 
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (UniqueConstraint("email", name="uq_users_email"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(254), nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    sessions: Mapped[list["AuthSession"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    projects: Mapped[list["Project"]] = relationship(back_populates="owner")
+    policies: Mapped[list["Policy"]] = relationship(back_populates="owner")
+
+
+class AuthSession(Base):
+    __tablename__ = "auth_sessions"
+    __table_args__ = (UniqueConstraint("token_hash", name="uq_auth_sessions_token_hash"),)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    csrf_token: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    user: Mapped[User] = relationship(back_populates="sessions")
+
+
 class Project(Base):
     __tablename__ = "projects"
+    __table_args__ = (UniqueConstraint("user_id", "repository_url", name="uq_projects_user_repository"),)
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True)
     name: Mapped[str] = mapped_column(String(200))
     provider: Mapped[str] = mapped_column(String(20), default="github")
-    repository_url: Mapped[str] = mapped_column(String(300), unique=True)
+    repository_url: Mapped[str] = mapped_column(String(300))
     default_branch: Mapped[str | None] = mapped_column(String(200), nullable=True)
     retention_days: Mapped[int] = mapped_column(Integer, default=7)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     scans: Mapped[list["Scan"]] = relationship(
         back_populates="project", cascade="all, delete-orphan", order_by="Scan.created_at.desc()")
+    owner: Mapped[User | None] = relationship(back_populates="projects")
 
 
 class Scan(Base):
@@ -279,8 +307,13 @@ class PlanAction(Base):
 class Policy(Base):
     """FR-024: reusable scoring weights, effort classes and update constraints."""
     __tablename__ = "policies"
+    __table_args__ = (UniqueConstraint("user_id", "name", name="uq_policies_user_name"),
+                      Index("ix_policies_user_default", "user_id", unique=True,
+                            postgresql_where=text("is_default = true"),
+                            sqlite_where=text("is_default = 1")))
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    name: Mapped[str] = mapped_column(String(60), unique=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=True)
+    name: Mapped[str] = mapped_column(String(60))
     is_default: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     weights: Mapped[dict] = mapped_column(JSON)
     effort_table: Mapped[dict] = mapped_column(JSON)
@@ -288,3 +321,4 @@ class Policy(Base):
     only_constraint_consistent: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+    owner: Mapped[User | None] = relationship(back_populates="policies")

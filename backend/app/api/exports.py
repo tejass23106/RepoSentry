@@ -6,14 +6,16 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.api.remediation import plan_out
+from app.core.auth import get_current_user
 from app.core.errors import AppError
+from app.core.ownership import plan_for_user, scan_for_user
 from app.db.session import get_db
-from app.models import RemediationPlan, Scan
+from app.models import User
 from app.services import exports
 from app.services.pdf_report import build_pdf
 from app.services.sbom import scan_sbom
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(get_current_user)])
 
 
 def _download(body: str, media: str, filename: str) -> Response:
@@ -23,10 +25,8 @@ def _download(body: str, media: str, filename: str) -> Response:
 
 @router.get("/scans/{scan_id}/export")
 def export_scan(scan_id: uuid.UUID, format: str = Query("json", pattern="^(json|csv|sarif|pdf|sbom)$"),
-                db: Session = Depends(get_db)):
-    scan = db.get(Scan, scan_id)
-    if not scan:
-        raise AppError("SCAN_NOT_FOUND", "Scan not found.", 404)
+                db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    scan = scan_for_user(db, scan_id, user)
     if scan.state in ("queued", "running"):
         raise AppError("SCAN_NOT_READY", "Export is available once the scan has finished.", 409)
     stem = (scan.project.name, (scan.commit_sha or "")[:7], "findings")
@@ -46,10 +46,9 @@ def export_scan(scan_id: uuid.UUID, format: str = Query("json", pattern="^(json|
 
 
 @router.get("/remediation-plans/{plan_id}/export")
-def export_plan(plan_id: uuid.UUID, format: str = Query("json", pattern="^(json|csv)$"), db: Session = Depends(get_db)):
-    plan = db.get(RemediationPlan, plan_id)
-    if not plan:
-        raise AppError("PLAN_NOT_FOUND", "Remediation plan not found.", 404)
+def export_plan(plan_id: uuid.UUID, format: str = Query("json", pattern="^(json|csv)$"), db: Session = Depends(get_db),
+                user: User = Depends(get_current_user)):
+    plan = plan_for_user(db, plan_id, user)
     out = plan_out(db, plan)
     stem = (plan.scan.project.name, (plan.scan.commit_sha or "")[:7], f"plan-{plan.algorithm}-budget{plan.budget}")
     if format == "csv":

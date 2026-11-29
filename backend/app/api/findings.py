@@ -5,14 +5,16 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
+from app.core.auth import get_current_user
 from app.core.errors import AppError
+from app.core.ownership import finding_for_user, scan_for_user
 from app.core.text import strip_nul
 from app.db.session import get_db
-from app.models import Finding, FindingTriage, Scan
+from app.models import Finding, FindingTriage, Scan, User
 from app.services.graph_paths import dependency_paths
 from app.schemas import TRIAGE_STATUSES, EvidenceOut, FindingDetail, FindingPage, FindingRow, TriageIn
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(get_current_user)])
 SEV_RANK = {"critical": 5, "high": 4, "medium": 3, "low": 2, "info": 1}
 
 
@@ -24,11 +26,8 @@ def _row(f: Finding, status: str) -> dict:
     return {k: getattr(f, k) for k in FindingRow.model_fields if k != "status"} | {"status": status}
 
 
-def _require_scan(db: Session, scan_id: uuid.UUID) -> Scan:
-    scan = db.get(Scan, scan_id)
-    if not scan:
-        raise AppError("SCAN_NOT_FOUND", "Scan not found.", 404)
-    return scan
+def _require_scan(db: Session, scan_id: uuid.UUID, user: User) -> Scan:
+    return scan_for_user(db, scan_id, user)
 
 
 def _filters(scan_id, q, severity, category, scanner, band, status, fix, kev, package):
@@ -65,14 +64,14 @@ def _filters(scan_id, q, severity, category, scanner, band, status, fix, kev, pa
 
 @router.get("/scans/{scan_id}/findings", response_model=FindingPage)
 def list_findings(
-    scan_id: uuid.UUID, db: Session = Depends(get_db),
+    scan_id: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user),
     q: str | None = Query(None, max_length=100), severity: list[str] = Query([]), category: list[str] = Query([]),
     scanner: list[str] = Query([]), band: list[str] = Query([]), status: list[str] = Query([]),
     fix: str | None = Query(None, pattern="^(available|none)$"), kev: bool | None = None,
     package: str | None = Query(None, max_length=100), sort: str = Query("priority", pattern="^(priority|severity|title)$"),
     limit: int = Query(25, ge=1, le=200), offset: int = Query(0, ge=0),
 ):
-    _require_scan(db, scan_id)
+    _require_scan(db, scan_id, user)
     conds = _filters(scan_id, q, severity, category, scanner, band, status, fix, kev, package)
     base = select(Finding, _status()).outerjoin(FindingTriage, FindingTriage.finding_id == Finding.id).where(*conds)
     total = db.scalar(select(func.count()).select_from(
@@ -90,8 +89,8 @@ def list_findings(
 
 
 @router.get("/scans/{scan_id}/findings/summary")
-def findings_summary(scan_id: uuid.UUID, db: Session = Depends(get_db)):
-    _require_scan(db, scan_id)
+def findings_summary(scan_id: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    _require_scan(db, scan_id, user)
 
     def counts(col):
         return {k: n for k, n in db.execute(
@@ -111,11 +110,8 @@ def findings_summary(scan_id: uuid.UUID, db: Session = Depends(get_db)):
             "fix_available": one(Finding.fixed_version.is_not(None)), "kev": one(Finding.kev_status.is_(True))}
 
 
-def _load(db: Session, finding_id: uuid.UUID) -> Finding:
-    f = db.get(Finding, finding_id)
-    if not f:
-        raise AppError("FINDING_NOT_FOUND", "Finding not found.", 404)
-    return f
+def _load(db: Session, finding_id: uuid.UUID, user: User) -> Finding:
+    return finding_for_user(db, finding_id, user)
 
 
 def _related(db: Session, f: Finding) -> list[dict]:
@@ -140,15 +136,16 @@ def _detail(db: Session, f: Finding) -> FindingDetail:
 
 
 @router.get("/findings/{finding_id}", response_model=FindingDetail)
-def get_finding(finding_id: uuid.UUID, db: Session = Depends(get_db)):
-    return _detail(db, _load(db, finding_id))
+def get_finding(finding_id: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return _detail(db, _load(db, finding_id, user))
 
 
 @router.patch("/findings/{finding_id}/triage", response_model=FindingDetail)
-def set_triage(finding_id: uuid.UUID, body: TriageIn, db: Session = Depends(get_db)):
+def set_triage(finding_id: uuid.UUID, body: TriageIn, db: Session = Depends(get_db),
+               user: User = Depends(get_current_user)):
     if body.status not in TRIAGE_STATUSES:
         raise AppError("INVALID_STATUS", f"Status must be one of: {', '.join(TRIAGE_STATUSES)}.", 422)
-    f = _load(db, finding_id)
+    f = _load(db, finding_id, user)
     note = strip_nul(body.note or "").strip()[:1000] or None
     if f.triage is None:
         f.triage = FindingTriage(status=body.status, note=note)
