@@ -367,7 +367,7 @@ def test_axe_core_pages_have_no_serious_violations(page, shared):
     seen["settings"] = check(page, "settings")
     page.screenshot(path=str(SHOTS / "settings.png"), full_page=True)
     goto(page, f"/scans/{shared}")
-    expect(page.get_by_text("Open findings")).to_be_visible()
+    expect(page.get_by_role("link", name=re.compile("Open findings"))).to_be_visible()
     seen["scan"] = check(page, "scan")
     goto(page, f"/scans/{shared}/findings")
     expect(page.locator("tbody tr").first).to_be_visible()
