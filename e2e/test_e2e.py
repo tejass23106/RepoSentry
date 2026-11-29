@@ -190,7 +190,7 @@ def test_auth_restore_offline_is_distinguished_from_signed_out(anonymous_page):
 # ---------------------------------------------------------------- planner, exports, graph
 def test_planner_comparison_and_plan_export(page, shared):
     goto(page, f"/scans/{shared}/remediation")
-    expect(page.get_by_text("Constraint-consistent").first).to_be_visible()
+    expect(page.get_by_role("cell", name=re.compile("Constraint-consistent")).first).to_be_visible()
     expect(page.get_by_text("1 finding(s) with no known fix")).to_be_visible()
     page.get_by_label("Effort budget (units)").fill("-1")
     page.get_by_role("button", name="Generate plans").click()
