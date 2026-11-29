@@ -47,8 +47,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => null);
-  if (res.status === 401 && !["/auth/login", "/auth/register"].includes(path)) {
-    window.dispatchEvent(new Event("reposentry:session-expired"));
+  if (res.status === 401 && !["/auth/login", "/auth/register", "/auth/me"].includes(path)) {
+    window.dispatchEvent(new CustomEvent("reposentry:session-expired", {
+      detail: { message: body?.error?.message },
+    }));
   }
   if (!res.ok) throw new ApiError(body?.error?.code ?? "HTTP_ERROR", body?.error?.message ?? "Request failed.", body?.error?.details);
   if (typeof body?.csrf_token === "string") csrfToken = body.csrf_token;

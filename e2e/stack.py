@@ -11,9 +11,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-tmp = Path(tempfile.mkdtemp(prefix="rs-e2e-"))
-os.environ.update(RS_DATABASE_URL=f"sqlite+pysqlite:///{tmp}/e2e.db", RS_DATA_ROOT=str(tmp / "data"), RS_SCANNER_HOME=str(tmp / "home"),
-                  RS_MAX_ACTIVE_SCANS="50")
+tmp_value = os.environ.get("RS_E2E_TMP")
+tmp = Path(tmp_value) if tmp_value else Path(tempfile.mkdtemp(prefix="rs-e2e-"))
+os.environ.update(
+    RS_DATABASE_URL=f"sqlite+pysqlite:///{tmp.as_posix()}/e2e.db",
+    RS_DATA_ROOT=str(tmp / "data"),
+    RS_SCANNER_HOME=str(tmp / "home"),
+    RS_REDIS_URL=os.environ.get("RS_E2E_REDIS_URL", "redis://localhost:6379/0"),
+    RS_MAX_ACTIVE_SCANS="50",
+)
 
 import uvicorn  # noqa: E402
 
@@ -90,4 +96,4 @@ jobs.enrich_findings = lambda db, f: enrich_findings(db, f, Feeds())
 jobs.build_adapters = lambda: [Fake("semgrep", fx.SEMGREP), Fake("osv-scanner", rf.OSV), Fake("gitleaks", fx.GITLEAKS), Fake("trivy", fx.TRIVY)]
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=8000, log_level="warning")
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("RS_E2E_API_PORT", "8000")), log_level="warning")
