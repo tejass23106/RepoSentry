@@ -720,6 +720,14 @@ See [`.env.example`](.env.example) for the complete configuration template.
 | `RS_REDIS_URL` | Redis connection URL |
 | `RS_CORS_ORIGINS` | Allowed frontend origins |
 | `VITE_API_BASE_URL` | Frontend API base URL |
+| `RS_AUTH_COOKIE_NAME` | Name of the HttpOnly browser session cookie |
+| `RS_AUTH_COOKIE_SECURE` | Require HTTPS for the session cookie |
+| `RS_AUTH_COOKIE_SAMESITE` | Cookie SameSite policy (`none` requires `Secure=true`) |
+| `RS_AUTH_SESSION_TTL_HOURS` | Session lifetime |
+| `RS_RATE_LIMIT_ENABLED` | Enable Redis-backed abuse protection |
+| `RS_REGISTER_RATE_LIMIT` | Registration attempts per IP/email window |
+| `RS_LOGIN_RATE_LIMIT` | Login attempts per IP/email window |
+| `RS_SCAN_RATE_LIMIT` | Scan starts per user/IP hour |
 | `RS_STORAGE_BACKEND` | Local or S3-compatible artifact storage |
 | `RS_S3_ENDPOINT_URL` | S3-compatible storage endpoint |
 | `RS_S3_BUCKET` | Artifact bucket |
@@ -737,6 +745,14 @@ See [`.env.example`](.env.example) for the complete configuration template.
 | `RS_SEMGREP_CONFIG` | Optional Semgrep rules configuration |
 
 For production, use your cloud provider's secret manager instead of committing credentials to the repository.
+
+### API authentication and CORS
+
+The browser uses account registration and login with server-side Argon2id password hashes and HttpOnly session cookies. All project, scan, finding, remediation, export, and policy routes require an active session; mutating requests also require a CSRF token. Health endpoints remain public. Redis must be available when `RS_RATE_LIMIT_ENABLED=true`; unavailable abuse protection rejects auth and scan-start requests rather than silently bypassing limits.
+
+Set `RS_AUTH_COOKIE_SECURE=true` in production. For a frontend and API on different sites, also set `RS_AUTH_COOKIE_SAMESITE=none`; this combination is validated at startup and requires HTTPS. Same-site/local deployments can use `lax`.
+
+Set `RS_CORS_ORIGINS` to an explicit JSON list of frontend origins, with no wildcard. Redis-backed limits are shared across API replicas. Existing projects and policies are retained by the ownership migration but remain unassigned and inaccessible until explicitly migrated to an account; they are not exposed to newly registered users.
 
 ---
 

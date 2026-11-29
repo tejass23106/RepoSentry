@@ -29,20 +29,45 @@ export class ApiError extends Error {
   constructor(public code: string, message: string, public details?: { errors?: { loc: (string | number)[]; msg: string }[] }) { super(message); }
 }
 
+export type AuthUser = { id: string; email: string; created_at: string };
+export type AuthResponse = { user: AuthUser; csrf_token: string };
+let csrfToken: string | null = null;
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}${path}`, { ...init, headers: { "Content-Type": "application/json" } });
+    const headers = new Headers(init?.headers);
+    headers.set("Content-Type", "application/json");
+    if (csrfToken && !["GET", "HEAD", "OPTIONS"].includes(init?.method?.toUpperCase() ?? "GET")) {
+      headers.set("X-CSRF-Token", csrfToken);
+    }
+    res = await fetch(`${API_BASE}${path}`, { ...init, credentials: "include", headers });
   } catch {
     throw new ApiError("API_OFFLINE", "Can't reach the RepoSentry API. Check that the stack is running, then retry.");
   }
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => null);
+  if (res.status === 401 && !["/auth/login", "/auth/register", "/auth/me"].includes(path)) {
+    window.dispatchEvent(new CustomEvent("reposentry:session-expired", {
+      detail: { message: body?.error?.message },
+    }));
+  }
   if (!res.ok) throw new ApiError(body?.error?.code ?? "HTTP_ERROR", body?.error?.message ?? "Request failed.", body?.error?.details);
+  if (typeof body?.csrf_token === "string") csrfToken = body.csrf_token;
   return body as T;
 }
 
 export const api = {
+  clearSession: () => { csrfToken = null; },
+  currentUser: () => request<AuthResponse>("/auth/me"),
+  register: (email: string, password: string) =>
+    request<AuthResponse>("/auth/register", { method: "POST", body: JSON.stringify({ email, password }) }),
+  login: (email: string, password: string) =>
+    request<AuthResponse>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+  logout: async () => {
+    await request<void>("/auth/logout", { method: "POST" });
+    csrfToken = null;
+  },
   listProjects: () => request<Project[]>("/projects"),
   createProject: (repository_url: string) =>
     request<Project>("/projects", { method: "POST", body: JSON.stringify({ repository_url }) }),

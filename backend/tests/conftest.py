@@ -9,15 +9,37 @@ os.environ["RS_SCANNER_HOME"] = tempfile.mkdtemp(prefix="rs-home-")
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.db.session import engine  # noqa: E402
+from app.core.config import settings  # noqa: E402
+from app.core.auth import get_current_user  # noqa: E402
+from app.db.session import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import Base  # noqa: E402
+from app.models import Base, User  # noqa: E402
 
 
 @pytest.fixture()
-def client(monkeypatch):
+def database(monkeypatch):
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+    monkeypatch.setattr(settings, "rate_limit_enabled", False)
+    yield
+    Base.metadata.drop_all(engine)
+
+
+@pytest.fixture()
+def client(monkeypatch, database):
+    with SessionLocal() as db:
+        user = User(email="test@example.com", password_hash="test-hash")
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    monkeypatch.setitem(app.dependency_overrides, get_current_user, lambda: user)
+    monkeypatch.setattr("app.services.queue.enqueue_scan", lambda scan_id: None)
+    with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture()
+def real_client(database, monkeypatch):
     monkeypatch.setattr("app.services.queue.enqueue_scan", lambda scan_id: None)
     with TestClient(app) as c:
         yield c

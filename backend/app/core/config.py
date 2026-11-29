@@ -1,4 +1,6 @@
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from typing import Literal, Self
 
 
 class Settings(BaseSettings):
@@ -7,7 +9,21 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://reposentry:reposentry@localhost:5432/reposentry"
     redis_url: str = "redis://localhost:6379/0"
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    auth_cookie_name: str = "reposentry_session"
+    auth_cookie_secure: bool = False
+    auth_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
+    auth_session_ttl_hours: int = 168
+    rate_limit_enabled: bool = True
+    register_rate_limit: int = 5
+    login_rate_limit: int = 10
+    scan_rate_limit: int = 5
     scoring_model_version: str = "v1-unimplemented"
+
+    @model_validator(mode="after")
+    def validate_auth_cookie_settings(self) -> Self:
+        if self.auth_cookie_samesite == "none" and not self.auth_cookie_secure:
+            raise ValueError("RS_AUTH_COOKIE_SECURE must be true when RS_AUTH_COOKIE_SAMESITE is none.")
+        return self
 
     # storage (workspaces are worker-local; artifacts use local volume or S3/R2 object storage)
     data_root: str = "/data"

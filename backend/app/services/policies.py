@@ -1,5 +1,6 @@
 """FR-024 saved policies. Weights apply to scans created afterwards (each scan keeps a snapshot);
 effort classes, excluded packages and the consistent-only switch apply when a plan is generated."""
+import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import select, update
@@ -13,12 +14,13 @@ DEFAULT_NAME = "Default"
 MAX_POLICIES = 50
 
 
-def get_or_create_default(db: Session) -> Policy:
-    p = db.scalar(select(Policy).where(Policy.is_default.is_(True)))
+def get_or_create_default(db: Session, user_id: uuid.UUID) -> Policy:
+    p = db.scalar(select(Policy).where(Policy.user_id == user_id, Policy.is_default.is_(True)))
     if p is None:
-        p = db.scalar(select(Policy).order_by(Policy.created_at))
+        p = db.scalar(select(Policy).where(Policy.user_id == user_id).order_by(Policy.created_at))
         if p is None:
-            p = Policy(name=DEFAULT_NAME, weights=dict(WEIGHTS), effort_table=dict(EFFORT), excluded_packages=[],
+            p = Policy(user_id=user_id, name=DEFAULT_NAME, weights=dict(WEIGHTS),
+                       effort_table=dict(EFFORT), excluded_packages=[],
                        only_constraint_consistent=False)
             db.add(p)
         p.is_default = True
@@ -36,8 +38,8 @@ def default_snapshot() -> dict:
             "excluded_packages": [], "only_constraint_consistent": False}
 
 
-def make_default(db: Session, p: Policy) -> None:
-    db.execute(update(Policy).values(is_default=False))
+def make_default(db: Session, p: Policy, user_id: uuid.UUID) -> None:
+    db.execute(update(Policy).where(Policy.user_id == user_id).values(is_default=False))
     p.is_default = True
     p.updated_at = datetime.now(timezone.utc)
     db.commit()

@@ -84,8 +84,8 @@ WORKDIR /app
 # ------------------------------------------------------------------
 # Application dependencies (independent of API image)
 # ------------------------------------------------------------------
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && \
+COPY requirements.lock .
+RUN pip install --no-cache-dir -r requirements.lock && \
     rm -f /usr/local/bin/semgrep && \
     printf '#!/bin/sh\nexport HOME="${HOME:-/tmp}"\nif [ "$HOME" = "/home/reposentry" ] || [ ! -w "$HOME" ]; then\n  export HOME=/tmp\nfi\nexec /opt/semgrep/bin/pysemgrep "$@"\n' > /usr/local/bin/semgrep && \
     chmod +x /usr/local/bin/semgrep

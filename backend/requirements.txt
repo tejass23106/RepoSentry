@@ -10,6 +10,7 @@ uvicorn[standard]>=0.32
 # Data Validation and Configuration
 pydantic>=2.9
 pydantic-settings>=2.6
+argon2-cffi>=25.1
 
 # Database
 sqlalchemy>=2.0

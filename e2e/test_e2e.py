@@ -1,45 +1,42 @@
 """Browser end-to-end tests: real Chromium, the built UI, the real API, database and pipeline (fake scanners)."""
 import csv
+import hashlib
 import io
 import json
 import re
+import sqlite3
 import time
-import urllib.request
 from pathlib import Path
 
 import pytest
 from playwright.sync_api import expect
 
-from conftest import UI, axe_violations
+from conftest import E2EAPI, axe_violations
 
 SHOTS = Path(__file__).parent / "screenshots"
-API = UI + "/api/v1"
 
 
-def api(method, path, body=None):
-    req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read() or b"null")
+def api(auth, method, path, body=None):
+    return auth.request(method, path, body)
 
 
-def finished_scan(name, state="complete"):
-    pid = api("POST", "/projects", {"repository_url": f"https://github.com/acme/{name}"})["id"]
-    sid = api("POST", f"/projects/{pid}/scans")["scan_id"]
+def finished_scan(name, auth, state="complete"):
+    pid = api(auth, "POST", "/projects", {"repository_url": f"https://github.com/acme/{name}"})["id"]
+    sid = api(auth, "POST", f"/projects/{pid}/scans")["scan_id"]
     for _ in range(150):
-        if api("GET", f"/scans/{sid}")["state"] == state:
+        if api(auth, "GET", f"/scans/{sid}")["state"] == state:
             return sid
         time.sleep(0.2)
     raise AssertionError("scan did not finish")
 
 
 @pytest.fixture(scope="module")
-def shared(stack):
-    return finished_scan("shared")
+def shared(stack, api_auth):
+    return finished_scan("shared", api_auth)
 
 
 def goto(page, path):
-    page.goto(UI + path)
+    page.goto(path)
     expect(page.locator("main")).to_be_visible()
 
 
@@ -56,7 +53,7 @@ def test_invalid_then_valid_repository(page):
     expect(page.get_by_role("alert")).to_have_count(0)
 
 
-def test_full_journey_scan_to_findings_to_triage(page):
+def test_full_journey_scan_to_findings_to_triage(page, api_auth):
     goto(page, "/projects")
     page.get_by_label("Public GitHub repository URL").fill("https://github.com/acme/journey")
     page.get_by_role("button", name="Add repository").click()
@@ -73,13 +70,13 @@ def test_full_journey_scan_to_findings_to_triage(page):
     page.get_by_role("navigation", name="Scan sections").get_by_role("link", name="Findings").click()
 
     sid = re.search(r"/scans/([0-9a-f-]{36})", page.url).group(1)
-    total = api("GET", f"/scans/{sid}/findings/summary")["total"]
+    total = api(api_auth, "GET", f"/scans/{sid}/findings/summary")["total"]
     assert total == 12  # 9 dependency findings + 1 SAST + 1 secret + 1 IaC
     rows = page.locator("tbody tr")
     expect(rows).to_have_count(total)
     page.get_by_role("button", name=re.compile(r"^Critical \d+")).click()
     expect(page).to_have_url(re.compile(r"severity=critical"))
-    n_crit = api("GET", f"/scans/{sid}/findings/summary")["by_severity"]["critical"]
+    n_crit = api(api_auth, "GET", f"/scans/{sid}/findings/summary")["by_severity"]["critical"]
     assert 0 < n_crit < total
     expect(rows).to_have_count(n_crit)
     page.reload()
@@ -124,7 +121,7 @@ def test_keyboard_only_navigation_and_visible_focus(page):
 
 def test_api_offline_state_and_retry(page):
     page.route("**/api/v1/projects", lambda r: r.abort())
-    page.goto(UI + "/projects")
+    page.goto("/projects")
     expect(page.get_by_role("alert").filter(has_text="Can't reach the RepoSentry API")).to_be_visible()
     page.unroute("**/api/v1/projects")
     page.get_by_role("button", name="Retry").click()
@@ -132,10 +129,68 @@ def test_api_offline_state_and_retry(page):
     expect(page.get_by_role("heading", name="Projects")).to_be_visible()
 
 
+def test_registration_login_and_logout(anonymous_page):
+    account = E2EAPI()
+    anonymous_page.goto("/")
+    expect(anonymous_page.get_by_role("heading", name="Sign in to RepoSentry")).to_be_visible()
+    anonymous_page.get_by_role("button", name="Create account").click()
+    expect(anonymous_page.get_by_role("heading", name="Create your account")).to_be_visible()
+    anonymous_page.get_by_label("Email").fill(account.email)
+    anonymous_page.get_by_label("Password").fill(account.password)
+    anonymous_page.get_by_role("button", name="Create account", exact=True).click()
+    expect(anonymous_page.get_by_role("heading", name=re.compile("Know what to fix first"))).to_be_visible()
+
+    anonymous_page.get_by_role("button", name="Sign out").click()
+    expect(anonymous_page.get_by_role("heading", name="Sign in to RepoSentry")).to_be_visible()
+    expect(anonymous_page.get_by_role("status")).to_contain_text("You have signed out.")
+    anonymous_page.get_by_label("Email").fill(account.email)
+    anonymous_page.get_by_label("Password").fill(account.password)
+    anonymous_page.get_by_role("button", name="Sign in", exact=True).click()
+    expect(anonymous_page.get_by_role("heading", name=re.compile("Know what to fix first"))).to_be_visible()
+
+    anonymous_page.get_by_role("button", name="Sign out").click()
+    expect(anonymous_page.get_by_role("heading", name="Sign in to RepoSentry")).to_be_visible()
+
+
+def test_session_expiry_returns_to_login_with_notice(browser, stack, disposable_auth):
+    context = browser.new_context(viewport={"width": 1366, "height": 900}, base_url=stack.ui)
+    context.add_cookies([disposable_auth.browser_cookie()])
+    page = context.new_page()
+    page.set_default_timeout(15000)
+    page.goto("/")
+    expect(page.get_by_role("heading", name=re.compile("Know what to fix first"))).to_be_visible()
+
+    token_hash = hashlib.sha256(disposable_auth.session_cookie.value.encode()).hexdigest()
+    db = sqlite3.connect(stack.database_path)
+    try:
+        db.execute(
+            "UPDATE auth_sessions SET expires_at = ? WHERE token_hash = ?",
+            ("2000-01-01 00:00:00.000000", token_hash),
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    page.reload()
+    expect(page.get_by_role("heading", name="Sign in to RepoSentry")).to_be_visible()
+    expect(page.get_by_role("status")).to_contain_text("Your session has expired")
+    context.close()
+
+
+def test_auth_restore_offline_is_distinguished_from_signed_out(anonymous_page):
+    anonymous_page.route("**/api/v1/auth/me", lambda route: route.abort())
+    anonymous_page.goto("/")
+    expect(anonymous_page.get_by_role("alert")).to_contain_text("Can't reach the RepoSentry API")
+    expect(anonymous_page.get_by_role("heading", name="Unable to verify your session")).to_be_visible()
+    anonymous_page.unroute("**/api/v1/auth/me")
+    anonymous_page.get_by_role("button", name="Retry").click()
+    expect(anonymous_page.get_by_role("heading", name="Sign in to RepoSentry")).to_be_visible()
+
+
 # ---------------------------------------------------------------- planner, exports, graph
 def test_planner_comparison_and_plan_export(page, shared):
     goto(page, f"/scans/{shared}/remediation")
-    expect(page.get_by_text("Constraint-consistent").first).to_be_visible()
+    expect(page.get_by_role("cell", name=re.compile("Constraint-consistent")).first).to_be_visible()
     expect(page.get_by_text("1 finding(s) with no known fix")).to_be_visible()
     page.get_by_label("Effort budget (units)").fill("-1")
     page.get_by_role("button", name="Generate plans").click()
@@ -196,8 +251,8 @@ def test_dependency_graph_renders_and_syncs_with_findings(page, shared):
 
 
 # ---------------------------------------------------------------- policies
-def test_policy_flow_changes_a_plan_and_is_reversible(page, shared):
-    default_id = next(p["id"] for p in api("GET", "/policies") if p["name"] == "Default")
+def test_policy_flow_changes_a_plan_and_is_reversible(page, shared, api_auth):
+    default_id = next(p["id"] for p in api(api_auth, "GET", "/policies") if p["name"] == "Default")
     try:
         goto(page, "/settings")
         table = page.get_by_role("table", name="Saved policies")
@@ -225,11 +280,10 @@ def test_policy_flow_changes_a_plan_and_is_reversible(page, shared):
         expect(plan.get_by_text("excluded by policy 'e2e strict'").first).to_be_visible()
         expect(plan.get_by_text("Conflict", exact=True)).to_have_count(0)  # consistent-only came from the policy
     finally:
-        api("POST", f"/policies/{default_id}/default")
-        for p in api("GET", "/policies"):
+        api(api_auth, "POST", f"/policies/{default_id}/default")
+        for p in api(api_auth, "GET", "/policies"):
             if p["name"] == "e2e strict":
-                req = urllib.request.Request(API + f"/policies/{p['id']}", method="DELETE")
-                urllib.request.urlopen(req, timeout=10)
+                api(api_auth, "DELETE", f"/policies/{p['id']}")
 
 
 def test_settings_validation_messages_are_announced(page):
@@ -241,9 +295,9 @@ def test_settings_validation_messages_are_announced(page):
 
 
 # ---------------------------------------------------------------- cancel
-def test_cancel_a_running_scan(page):
-    pid = api("POST", "/projects", {"repository_url": "https://github.com/acme/slow-cancel"})["id"]
-    sid = api("POST", f"/projects/{pid}/scans")["scan_id"]
+def test_cancel_a_running_scan(page, api_auth):
+    pid = api(api_auth, "POST", "/projects", {"repository_url": "https://github.com/acme/slow-cancel"})["id"]
+    sid = api(api_auth, "POST", f"/projects/{pid}/scans")["scan_id"]
     goto(page, f"/scans/{sid}")
     expect(page.get_by_text("Running", exact=True).first).to_be_visible(timeout=15000)
     page.get_by_role("button", name="Cancel scan").click()
@@ -252,18 +306,28 @@ def test_cancel_a_running_scan(page):
     expect(page.get_by_role("button", name="Cancel scan")).to_have_count(0)
     goto(page, "/projects")
     expect(page.locator("tr", has_text="acme/slow-cancel").get_by_text("Cancelled", exact=True)).to_be_visible()
-    page.locator("tr", has_text="acme/slow-cancel").get_by_role("button", name="Run scan").click()  # the project is free again
-    expect(page.locator("tr", has_text="acme/slow-cancel").get_by_role("link")).to_be_visible()
-    state = api("GET", f"/scans/{sid}")
+    row = page.locator("tr", has_text="acme/slow-cancel")
+    with page.expect_response(
+        lambda response: response.request.method == "POST"
+        and response.url.endswith(f"/projects/{pid}/scans")
+    ) as response:
+        row.get_by_role("button", name="Run scan").click()
+    second_scan_id = response.value.json()["scan_id"]
+    goto(page, f"/scans/{second_scan_id}")
+    expect(page.get_by_text("Running", exact=True).first).to_be_visible(timeout=15000)
+    page.get_by_role("button", name="Cancel scan").click()
+    expect(page.get_by_text("Cancelled", exact=True).first).to_be_visible(timeout=20000)
+    state = api(api_auth, "GET", f"/scans/{sid}")
     assert state["state"] == "cancelled" and state["error_code"] == "CANCELLED"
 
 
 # ---------------------------------------------------------------- narrow screens
 @pytest.mark.parametrize("path", ["/projects", "/settings", "{scan}", "{scan}/findings", "{scan}/remediation", "{scan}/dependencies"])
-def test_narrow_viewport_has_no_page_level_horizontal_scroll(browser, stack, shared, path):
-    ctx = browser.new_context(viewport={"width": 375, "height": 800})
+def test_narrow_viewport_has_no_page_level_horizontal_scroll(browser, stack, shared, api_auth, path):
+    ctx = browser.new_context(viewport={"width": 375, "height": 800}, base_url=stack.ui)
+    ctx.add_cookies([api_auth.browser_cookie()])
     pg = ctx.new_page()
-    pg.goto(UI + path.format(scan=f"/scans/{shared}"))
+    pg.goto(path.format(scan=f"/scans/{shared}"))
     expect(pg.locator("main")).to_be_visible()
     pg.wait_for_timeout(500)
     width = pg.evaluate("[document.documentElement.scrollWidth, window.innerWidth]")
@@ -303,7 +367,7 @@ def test_axe_core_pages_have_no_serious_violations(page, shared):
     seen["settings"] = check(page, "settings")
     page.screenshot(path=str(SHOTS / "settings.png"), full_page=True)
     goto(page, f"/scans/{shared}")
-    expect(page.get_by_text("Open findings")).to_be_visible()
+    expect(page.get_by_role("link", name=re.compile("Open findings"))).to_be_visible()
     seen["scan"] = check(page, "scan")
     goto(page, f"/scans/{shared}/findings")
     expect(page.locator("tbody tr").first).to_be_visible()
@@ -325,11 +389,12 @@ def test_axe_core_pages_have_no_serious_violations(page, shared):
     report()
 
 
-def test_axe_core_on_a_narrow_screen(browser, stack, shared):
-    ctx = browser.new_context(viewport={"width": 375, "height": 800})
+def test_axe_core_on_a_narrow_screen(browser, stack, shared, api_auth):
+    ctx = browser.new_context(viewport={"width": 375, "height": 800}, base_url=stack.ui)
+    ctx.add_cookies([api_auth.browser_cookie()])
     pg = ctx.new_page()
     for path in ("/projects", "/settings", f"/scans/{shared}/findings", f"/scans/{shared}/dependencies"):
-        pg.goto(UI + path)
+        pg.goto(path)
         expect(pg.locator("main")).to_be_visible()
         pg.wait_for_timeout(400)
         check(pg, f"narrow {path}")

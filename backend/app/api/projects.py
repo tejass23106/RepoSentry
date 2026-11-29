@@ -4,14 +4,16 @@ from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.auth import get_current_user
 from app.core.errors import AppError
+from app.core.ownership import project_for_user
 from app.core.url_validation import parse_github_url
 from app.db.session import get_db
-from app.models import Finding, Project
+from app.models import Finding, Project, User
 from app.services import cleanup
 from app.schemas import ProjectCreate, ProjectOut, ScanOut
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(get_current_user)])
 
 
 def _out(p: Project, db: Session | None = None) -> ProjectOut:
@@ -34,38 +36,36 @@ def _out(p: Project, db: Session | None = None) -> ProjectOut:
     return out
 
 
-def get_project_or_404(db: Session, project_id: uuid.UUID) -> Project:
-    project = db.get(Project, project_id)
-    if not project:
-        raise AppError("PROJECT_NOT_FOUND", "Project not found.", 404)
-    return project
+def get_project_or_404(db: Session, project_id: uuid.UUID, user: User) -> Project:
+    return project_for_user(db, project_id, user)
 
 
 @router.post("/projects", response_model=ProjectOut, status_code=201)
-def create_project(body: ProjectCreate, db: Session = Depends(get_db)):
+def create_project(body: ProjectCreate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     ref = parse_github_url(body.repository_url)
-    if db.scalar(select(Project).where(Project.repository_url == ref.url)):
+    if db.scalar(select(Project).where(Project.user_id == user.id, Project.repository_url == ref.url)):
         raise AppError("PROJECT_EXISTS", "This repository has already been added.", 409)
-    project = Project(name=f"{ref.owner}/{ref.name}", repository_url=ref.url)
+    project = Project(user_id=user.id, name=f"{ref.owner}/{ref.name}", repository_url=ref.url)
     db.add(project)
     db.commit()
     return _out(project, db)
 
 
 @router.get("/projects", response_model=list[ProjectOut])
-def list_projects(db: Session = Depends(get_db)):
-    projects = db.scalars(select(Project).order_by(Project.created_at.desc())).all()
+def list_projects(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    projects = db.scalars(select(Project).where(Project.user_id == user.id).order_by(Project.created_at.desc())).all()
     return [_out(p, db) for p in projects]
 
 
 @router.get("/projects/{project_id}", response_model=ProjectOut)
-def get_project(project_id: uuid.UUID, db: Session = Depends(get_db)):
-    return _out(get_project_or_404(db, project_id), db)
+def get_project(project_id: uuid.UUID, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return _out(get_project_or_404(db, project_id, user), db)
 
 
 @router.delete("/projects/{project_id}", status_code=204)
-def delete_project(project_id: uuid.UUID, confirm: bool = Query(False), db: Session = Depends(get_db)):
-    project = get_project_or_404(db, project_id)
+def delete_project(project_id: uuid.UUID, confirm: bool = Query(False), db: Session = Depends(get_db),
+                   user: User = Depends(get_current_user)):
+    project = get_project_or_404(db, project_id, user)
     if not confirm:
         raise AppError("CONFIRMATION_REQUIRED", "Deleting a project needs explicit confirmation.", 400)
     for scan in project.scans:

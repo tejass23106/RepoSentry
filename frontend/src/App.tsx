@@ -8,6 +8,7 @@ import { FindingsPage } from "./pages/FindingsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { ScanPage } from "./pages/ScanPage";
 import { ScanLayout } from "./components/ScanLayout";
+import { AuthGate, AuthProvider } from "./lib/auth";
 
 const PlannerPage = lazy(() =>
   import("./pages/PlannerPage").then((m) => ({ default: m.PlannerPage }))
@@ -18,26 +19,30 @@ const ReportsPage = lazy(() =>
 
 export default function App() {
   return (
-    <Suspense fallback={<div className="p-6 text-ink-2">Loading…</div>}>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Navigate to="/overview" replace />} />
-          <Route path="/overview" element={<OverviewPage />} />
-          <Route path="/projects" element={<ProjectsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
+    <AuthProvider>
+      <AuthGate>
+        <Suspense fallback={<div className="p-6 text-ink-2">Loading…</div>}>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/" element={<Navigate to="/overview" replace />} />
+              <Route path="/overview" element={<OverviewPage />} />
+              <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
 
-          {/* Scan section routes wrapped in persistent ScanLayout */}
-          <Route path="/scans/:scanId" element={<ScanLayout />}>
-            <Route index element={<ScanPage />} />
-            <Route path="findings" element={<FindingsPage />} />
-            <Route path="dependencies" element={<DependenciesPage />} />
-            <Route path="remediation" element={<PlannerPage />} />
-            <Route path="reports" element={<ReportsPage />} />
-          </Route>
+              {/* Scan section routes wrapped in persistent ScanLayout */}
+              <Route path="/scans/:scanId" element={<ScanLayout />}>
+                <Route index element={<ScanPage />} />
+                <Route path="findings" element={<FindingsPage />} />
+                <Route path="dependencies" element={<DependenciesPage />} />
+                <Route path="remediation" element={<PlannerPage />} />
+                <Route path="reports" element={<ReportsPage />} />
+              </Route>
 
-          <Route path="*" element={<p>Page not found.</p>} />
-        </Route>
-      </Routes>
-    </Suspense>
+              <Route path="*" element={<p>Page not found.</p>} />
+            </Route>
+          </Routes>
+        </Suspense>
+      </AuthGate>
+    </AuthProvider>
   );
 }
